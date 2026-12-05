@@ -365,6 +365,20 @@ function initSearch() {
   input.addEventListener("input", draw);
 }
 
+/* ---------- Promises ----------
+   On desktop the promises sit under the hero. On a phone they move to the
+   bottom of the page, just above the footer. */
+function initPromises() {
+  const trust = $(".trust");
+  if (!trust) return;
+  const main = trust.parentElement;
+  const next = trust.nextElementSibling;
+  const phone = matchMedia("(max-width: 760px)");
+  const place = () => (phone.matches ? main.appendChild(trust) : main.insertBefore(trust, next));
+  place();
+  phone.addEventListener("change", place);
+}
+
 /* ---------- Product card ---------- */
 function cardHTML(p, i = 0) {
   return `<a class="card reveal" href="product.html?id=${p.id}">
@@ -769,6 +783,7 @@ initProduct();
 initBag();
 initSaved();
 initSearch();
+initPromises();
 initIntro();
 initTransitions();
 initCursor();

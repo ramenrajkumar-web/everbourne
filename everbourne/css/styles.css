@@ -975,13 +975,6 @@ body { font-size: 16.5px; line-height: 1.6; }
 .save-btn[aria-pressed="true"] svg { fill: var(--bronze); stroke: var(--bronze); }
 
 /* Promises bar */
-.trust { padding: clamp(18px, 2.4vw, 30px) 0 0; background: var(--ivory); }
-.trust-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; margin: 0; padding: 18px clamp(18px, 3vw, 44px); list-style: none; border: 1px solid rgba(43, 51, 41, 0.16); border-radius: 22px; background: #e3e5d9; font-size: 15.5px; }
-.trust-bar li { display: flex; align-items: center; gap: 12px; }
-.trust-bar .ico { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--paper); }
-.trust-bar svg { width: 19px; height: 19px; fill: none; stroke: var(--moss); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-@media (max-width: 900px) { .trust-bar { display: grid; grid-template-columns: 1fr 1fr; } }
-@media (max-width: 520px) { .trust-bar { grid-template-columns: 1fr; } }
 
 /* Personalization banner */
 .promo-wrap { padding: clamp(40px, 6vw, 90px) 0; }
@@ -1105,3 +1098,26 @@ body { font-size: 16.5px; line-height: 1.6; }
 .menu-rows { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .menu-rows::-webkit-scrollbar { display: none; }
 .menu-foot { margin-top: 16px; }
+
+/* =====================================================================
+   Version 9 — promises: no box, just a fine icon beside each line.
+   Desktop: one quiet row under the hero. Phone: a 2 x 2 set at the
+   bottom of the page (main.js moves it there).
+   ===================================================================== */
+.trust { padding: clamp(26px, 3vw, 40px) 0 0; background: var(--ivory); }
+.trust-bar { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; align-items: center; gap: 0 20px; margin: 0; padding: 0; list-style: none; }
+.trust-bar li { display: flex; align-items: center; gap: 13px; font-size: 11.5px; font-weight: 400; letter-spacing: 0.17em; line-height: 1.5; text-transform: uppercase; color: var(--ink); }
+.trust-bar .ico { display: grid; place-items: center; flex: none; width: 26px; height: 26px; }
+.trust-bar svg { width: 24px; height: 24px; fill: none; stroke: var(--bronze); stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 1080px) {
+  .trust-bar { grid-template-columns: repeat(2, auto); justify-content: space-around; gap: 22px 40px; }
+}
+@media (max-width: 760px) {
+  .trust { padding: 0; background: var(--paper); }
+  .trust-bar { grid-template-columns: 1fr 1fr; justify-content: stretch; gap: 0; border-top: 1px solid var(--line); }
+  .trust-bar li { gap: 12px; padding: 26px 6px 26px 0; font-size: 10.5px; letter-spacing: 0.15em; }
+  .trust-bar li:nth-child(even) { padding-left: 20px; padding-right: 0; border-left: 1px solid var(--line); }
+  .trust-bar li:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .trust-bar .ico { width: 24px; height: 24px; }
+  .trust-bar svg { width: 22px; height: 22px; }
+}
