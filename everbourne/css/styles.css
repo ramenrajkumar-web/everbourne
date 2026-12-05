@@ -655,3 +655,164 @@ body.white { background: #fff; }
   .menu-top .label { display: none; }
   .menu-foot { flex-direction: column; gap: 6px; }
 }
+
+/* =====================================================================
+   Version 4 — soft blur-and-fade motion everywhere
+   Everything arrives slightly out of focus and settles; nothing snaps.
+   ===================================================================== */
+:root {
+  --soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  interpolate-size: allow-keywords;
+}
+
+/* Page load and page change: content comes into focus as the white veil lifts. */
+.js main { filter: blur(18px); transition: filter 1.2s var(--soft); }
+.js .ready main { filter: none; }
+.js .leaving main { filter: blur(12px); transition-duration: 0.3s; }
+.js body::after { transition: opacity 1s var(--soft); }
+
+/* First-visit monogram: focuses in, then dissolves instead of wiping. */
+.intro { animation: introFade 0.9s var(--soft) 1.6s forwards; }
+.intro .mono, .intro span { animation-name: focusIn; }
+@keyframes focusIn { from { opacity: 0; filter: blur(16px); transform: scale(0.96); } to { opacity: 1; filter: blur(0); transform: none; } }
+@keyframes introFade { to { opacity: 0; filter: blur(14px); transform: scale(1.04); visibility: hidden; } }
+
+/* Scroll reveals. */
+.js .reveal {
+  filter: blur(12px);
+  transform: translateY(26px) scale(0.985);
+  transition: opacity 1.1s var(--soft), transform 1.25s var(--soft), filter 1.1s var(--soft);
+}
+.js .reveal.in { filter: none; transform: none; }
+.js .card.reveal { transition-delay: var(--d, 0s); }
+
+/* Headings: words drift up into focus one after another. */
+.w { overflow: visible; }
+.js .w > span {
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(0.32em);
+  transition: opacity 0.9s var(--soft), transform 1.1s var(--soft), filter 0.9s var(--soft);
+  transition-delay: calc(var(--i) * 55ms);
+}
+.js .split.in .w > span { opacity: 1; filter: none; transform: none; }
+
+/* Product images settle from a slight zoom instead of being unveiled. */
+.js .card .tile, .js .card.in .tile { clip-path: none; }
+.js .card .tile .urn { transform: scale(1.12); transition: transform 1.6s var(--soft) var(--d, 0s); }
+.js .strip .t {
+  clip-path: none;
+  opacity: 0;
+  filter: blur(12px);
+  scale: 1.05;
+  transition: opacity 1s var(--soft) calc(var(--i) * 70ms), filter 1s var(--soft) calc(var(--i) * 70ms), scale 1.3s var(--soft) calc(var(--i) * 70ms);
+}
+.js .strip.in .t { clip-path: none; opacity: 1; filter: none; scale: 1; }
+.js .float-tile { filter: blur(10px); transition: opacity 1.1s var(--soft), scale 1.5s var(--soft), filter 1.1s var(--soft); }
+.js .meaning.in .float-tile { filter: none; }
+
+/* Hero: the wipe stays, with a defocus that clears as it lands. */
+.js .hero-word {
+  filter: blur(18px);
+  scale: 1.03;
+  transition: -webkit-mask-position 2.4s var(--ease) 0.15s, mask-position 2.4s var(--ease) 0.15s, filter 2s var(--soft) 0.15s, scale 2.6s var(--soft) 0.15s;
+}
+.ready .hero-word { filter: none; scale: 1; }
+.js .hero-urn {
+  filter: blur(16px) drop-shadow(0 30px 40px rgba(0, 0, 0, 0.35));
+  transition: opacity 1.3s var(--soft) 0.5s, transform 1.7s var(--soft) 0.5s, scale 2.6s var(--soft) 0.5s, filter 1.6s var(--soft) 0.5s;
+}
+.ready .hero-urn { filter: blur(0) drop-shadow(0 30px 40px rgba(0, 0, 0, 0.35)); }
+.js .hero-copy, .js .hero-card {
+  filter: blur(10px);
+  transition: opacity 1.1s var(--soft) 1.15s, translate 1.1s var(--soft) 1.15s, filter 1.1s var(--soft) 1.15s, transform 0.5s var(--soft);
+}
+.ready .hero-copy, .ready .hero-card { filter: none; }
+
+/* Category image: a soft cross-dissolve. */
+.act-img, .act-img.prev, .act-img.on { clip-path: none; transition: opacity 0.9s var(--soft), filter 0.9s var(--soft), scale 1.3s var(--soft); }
+.act-img { opacity: 0; filter: blur(14px); scale: 1.05; }
+.act-img.on { opacity: 1; filter: none; scale: 1; }
+.act-img .urn, .act-img.on .urn { transform: none; }
+.act { transition: opacity 0.6s var(--soft); }
+
+/* Header: frosted glass once the page scrolls. */
+.site-header {
+  position: fixed;
+  border-bottom: 1px solid transparent;
+  transition: background-color 0.5s var(--soft), color 0.5s var(--soft), padding 0.5s var(--soft), border-color 0.5s var(--soft), -webkit-backdrop-filter 0.5s, backdrop-filter 0.5s;
+}
+.site-header.solid { position: sticky; top: 0; border-bottom-color: transparent; }
+.scrolled .site-header, .scrolled .site-header.on-dark {
+  padding-block: 13px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--page-bg, #eeebe1) 72%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom-color: var(--line);
+}
+body.white { --page-bg: #fff; }
+
+/* Menu: fades in over a frosted backdrop; rows come into focus in turn. */
+.menu {
+  clip-path: none;
+  opacity: 0;
+  background: color-mix(in srgb, var(--ivory) 88%, transparent);
+  -webkit-backdrop-filter: saturate(160%) blur(30px);
+  backdrop-filter: saturate(160%) blur(30px);
+  transition: opacity 0.55s var(--soft), visibility 0s 0.55s;
+}
+.menu-open .menu { clip-path: none; opacity: 1; }
+.menu-rows a { overflow: visible; }
+.menu-rows a::before { transition: transform 0.55s var(--sheet); }
+.menu-rows a span { translate: 0 0.3em; opacity: 0; filter: blur(12px); transition: translate 0.4s var(--soft), opacity 0.4s var(--soft), filter 0.4s var(--soft), color 0.35s; }
+.menu-open .menu-rows a span {
+  translate: 0 0; opacity: 1; filter: none;
+  transition: translate 1.1s var(--soft) calc(var(--i) * 80ms + 0.15s), opacity 1s var(--soft) calc(var(--i) * 80ms + 0.15s), filter 1s var(--soft) calc(var(--i) * 80ms + 0.15s), color 0.35s;
+}
+
+/* Bag: slides like a sheet over a blurred page. */
+.bag-overlay { background: rgba(25, 24, 20, 0.28); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: opacity 0.6s var(--soft); }
+.bag { transition: transform 0.75s var(--sheet), visibility 0s 0.75s; box-shadow: -30px 0 80px rgba(25, 24, 20, 0.12); }
+.bag-open .bag { transition-delay: 0s; }
+.bag-line { animation: focusIn 0.7s var(--soft) both; }
+
+/* Small touches: buttons press in, answers open smoothly, results fade. */
+.btn, .chip, .bag-btn, .menu-btn { transition: background 0.4s var(--soft), color 0.4s var(--soft), border-color 0.4s var(--soft), opacity 0.4s var(--soft), scale 0.25s var(--soft); }
+.btn:active, .chip:active { scale: 0.96; }
+details::details-content { block-size: 0; overflow: hidden; opacity: 0; filter: blur(6px); transition: block-size 0.55s var(--soft), opacity 0.55s var(--soft), filter 0.55s var(--soft), content-visibility 0.55s allow-discrete; }
+details[open]::details-content { block-size: auto; opacity: 1; filter: none; }
+.calc .result > * { animation: focusIn 0.6s var(--soft) both; }
+.strip a { transition: flex-grow 0.9s var(--sheet), opacity 0.5s var(--soft); }
+.card .tile .urn { transition: transform 0.9s var(--soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  .js main, .js .reveal, .js .w > span, .js .strip .t, .js .float-tile, .js .hero-word, .js .hero-copy, .js .hero-card, .menu-rows a span, .act-img.on { filter: none; opacity: 1; transform: none; scale: 1; translate: none; }
+  .js .hero-urn { filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.35)); }
+  .bag-line, .calc .result > * { animation: none; }
+}
+
+/* =====================================================================
+   Version 5 — ways to buy a design (urn, keepsake, combos)
+   ===================================================================== */
+.options { margin-top: 30px; display: grid; gap: 8px; }
+.options .label { margin-bottom: 4px; }
+.option {
+  display: grid;
+  grid-template-columns: 86px 1fr auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 13px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 14px;
+  transition: border-color 0.4s var(--soft), box-shadow 0.4s var(--soft), scale 0.25s var(--soft);
+}
+.option b { font-weight: 500; }
+.option span { color: var(--muted); }
+.option i { font-style: normal; }
+.option:hover { border-color: var(--ink); }
+.option:active { scale: 0.985; }
+.option[aria-current] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.pdp .options + .buy { margin-top: 22px; }

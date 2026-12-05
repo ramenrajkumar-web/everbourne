@@ -1,65 +1,112 @@
 /* Everbourne — catalogue data and urn illustrations.
-   EVERYTHING in PRODUCTS is placeholder content: replace names, prices,
-   sizes and descriptions with your real products. */
 
+   The range: four designs, each sold five ways.
+     Urn (10 in) · Keepsake (3 in) · 1 + 1 · 1 + 4 · Set of 4 keepsakes
+
+   STILL TO CONFIRM (marked "PLACEHOLDER" below): prices, the capacity of the
+   10-inch urn, and the colours used in the drawings. */
 
 const CATEGORIES = [
-  { id: "adult", name: "Adult urns", note: "Full-size, around 200 cubic inches" },
-  { id: "keepsake", name: "Keepsake urns", note: "Small urns for sharing among family" },
-  { id: "companion", name: "Companion urns", note: "Made for two, side by side" },
-  { id: "pet", name: "Pet urns", note: "For the ones who were family too" },
+  { id: "urn", name: "Urns", note: "Full-size urns, 10 inches tall" },
+  { id: "keepsake", name: "Keepsakes", note: "Small 3-inch urns, for keeping a portion close" },
+  { id: "combo", name: "Combos", note: "An urn with matching keepsakes, or four keepsakes together" },
 ];
 
-const PRODUCTS = [
+const URN_HEIGHT = 10; // inches
+const KEEPSAKE_HEIGHT = 3; // inches
+const URN_CAPACITY = 200; // cubic inches. PLACEHOLDER: the usual size for a 10-inch adult urn, please confirm.
+
+/* The four designs. `shape`, `finish` and `tint` only control the stand-in drawing. */
+const DESIGNS = [
+  { id: "classic", name: "Classic", shape: "classic", finish: "pearl", tint: "#E3DFD2" },
+  { id: "monar", name: "Monar", shape: "round", finish: "midnight", tint: "#D9DCE0" },
+  { id: "tasty", name: "Tasty", shape: "tapered", finish: "bronze", tint: "#E2D8C8" },
+  { id: "teardrop", name: "Teardrop", shape: "teardrop", finish: "sage", tint: "#DCE0D5" },
+];
+
+/* PLACEHOLDER prices in US dollars: replace with the real ones.
+   To price one design differently, add e.g. `prices: { urn: 99 }` to that design above. */
+const PRICES = { urn: 89, keepsake: 24, "1-1": 105, "1-4": 165, "4": 85 };
+
+/* The five ways each design is sold. `layout` places the drawings: [centre x, base y, scale]. */
+const FORMATS = [
   {
-    id: "aurelia", name: "Aurelia", category: "adult", shape: "classic", finish: "pearl",
-    finishName: "Pearl white", price: 89, capacity: 200, height: 10.5, width: 6.2,
-    material: "Aluminium, hand-finished", tint: "#E3DFD2",
-    blurb: "A soft pearl finish with a single brushed-gold band. Quiet, classic, and made to sit comfortably in any room.",
+    id: "urn", category: "urn", label: "Urn", sub: `${URN_HEIGHT} in tall`,
+    title: (n) => `${n} Urn`,
+    blurb: (n) => `The ${n} Urn is a full-size urn, ${URN_HEIGHT} inches tall, made to be kept at home.`,
+    specs: () => [
+      ["Height", `${URN_HEIGHT} in`],
+      ["Capacity", `About ${URN_CAPACITY} cubic inches`],
+      ["Suitable for", `Body weight up to about ${URN_CAPACITY} lb`],
+    ],
+    layout: [[100, 232, 1]],
   },
   {
-    id: "halden", name: "Halden", category: "adult", shape: "cylinder", finish: "black",
-    finishName: "Matte black", price: 79, capacity: 200, height: 9.8, width: 5.9,
-    material: "Aluminium, matte coat", tint: "#D5D2C8",
-    blurb: "Clean lines and a matte black surface. A modern form for a life that never needed ornament.",
+    id: "keepsake", category: "keepsake", label: "Keepsake", sub: `${KEEPSAKE_HEIGHT} in tall`,
+    title: (n) => `${n} Keepsake`,
+    blurb: (n) => `A ${KEEPSAKE_HEIGHT}-inch version of the ${n} Urn, for keeping a small portion of ashes close or sharing among family.`,
+    specs: () => [
+      ["Height", `${KEEPSAKE_HEIGHT} in`],
+      ["Holds", "A small portion of ashes"],
+    ],
+    layout: [[100, 232, 0.5]],
   },
   {
-    id: "marlowe", name: "Marlowe", category: "adult", shape: "classic", finish: "midnight",
-    finishName: "Midnight blue", price: 95, capacity: 210, height: 10.8, width: 6.4,
-    material: "Brass, lacquered", tint: "#D9DCE0",
-    blurb: "Deep midnight blue with a silver band, like the last light over water.",
+    id: "1-1", category: "combo", label: "1 + 1", sub: "1 urn + 1 keepsake",
+    title: (n) => `${n} Urn + Keepsake`,
+    blurb: (n) => `One ${n} Urn and one matching ${n} Keepsake: the full-size urn for home, and a small one to keep close.`,
+    specs: (n) => [
+      ["In the box", `1 ${n} Urn, 1 ${n} Keepsake`],
+      ["Urn height", `${URN_HEIGHT} in`],
+      ["Keepsake height", `${KEEPSAKE_HEIGHT} in`],
+      ["Urn capacity", `About ${URN_CAPACITY} cubic inches`],
+    ],
+    layout: [[84, 228, 0.84], [166, 236, 0.34]],
   },
   {
-    id: "senna", name: "Senna", category: "adult", shape: "round", finish: "sage",
-    finishName: "Sage green", price: 99, capacity: 200, height: 8.6, width: 7.4,
-    material: "Ceramic, satin glaze", tint: "#DCE0D5",
-    blurb: "A rounded, grounded shape in sage green. Calm to look at, reassuring to hold.",
+    id: "1-4", category: "combo", label: "1 + 4", sub: "1 urn + 4 keepsakes",
+    title: (n) => `${n} Urn + 4 Keepsakes`,
+    blurb: (n) => `One ${n} Urn with four matching keepsakes, so each member of the family can keep a part close.`,
+    specs: (n) => [
+      ["In the box", `1 ${n} Urn, 4 ${n} Keepsakes`],
+      ["Urn height", `${URN_HEIGHT} in`],
+      ["Keepsake height", `${KEEPSAKE_HEIGHT} in each`],
+      ["Urn capacity", `About ${URN_CAPACITY} cubic inches`],
+    ],
+    layout: [[100, 204, 0.8], [31, 238, 0.27], [77, 238, 0.27], [123, 238, 0.27], [169, 238, 0.27]],
   },
   {
-    id: "wren", name: "Wren", category: "keepsake", shape: "classic", finish: "rose",
-    finishName: "Dusty rose", price: 29, capacity: 3, height: 2.9, width: 1.8,
-    material: "Brass, lacquered", tint: "#EADDD7",
-    blurb: "A small keepsake that fits in the palm, for sharing a portion of ashes among family.",
-  },
-  {
-    id: "tolan", name: "Tolan", category: "keepsake", shape: "cylinder", finish: "bronze",
-    finishName: "Aged bronze", price: 32, capacity: 5, height: 3.2, width: 2.1,
-    material: "Brass, aged finish", tint: "#E2D8C8",
-    blurb: "A compact bronze keepsake with a secure threaded lid.",
-  },
-  {
-    id: "duet", name: "Duet", category: "companion", shape: "round", finish: "pewter",
-    finishName: "Brushed pewter", price: 159, capacity: 400, height: 10.9, width: 9.3,
-    material: "Aluminium, brushed", tint: "#DCDDDB",
-    blurb: "A double-capacity urn for two people who belong together.",
-  },
-  {
-    id: "bramble", name: "Bramble", category: "pet", shape: "tapered", finish: "sand",
-    finishName: "Warm sand", price: 49, capacity: 45, height: 5.6, width: 3.9,
-    material: "Aluminium, satin coat", tint: "#E8E0CE",
-    blurb: "A gentle tapered urn for a much-loved companion, sized for pets up to about 45 lb.",
+    id: "4", category: "combo", label: "Set of 4", sub: "4 keepsakes",
+    title: (n) => `${n} Keepsakes, Set of 4`,
+    blurb: (n) => `Four ${n} Keepsakes, each ${KEEPSAKE_HEIGHT} inches tall, for sharing among family.`,
+    specs: (n) => [
+      ["In the box", `4 ${n} Keepsakes`],
+      ["Keepsake height", `${KEEPSAKE_HEIGHT} in each`],
+      ["Each holds", "A small portion of ashes"],
+    ],
+    layout: [[32, 222, 0.38], [123, 222, 0.38], [77, 238, 0.38], [168, 238, 0.38]],
   },
 ];
+
+/* Every product on the site: 4 designs x 5 formats = 20, listed format by format. */
+const PRODUCTS = FORMATS.flatMap((f) =>
+  DESIGNS.map((d) => ({
+    id: `${d.id}-${f.id}`,
+    name: f.title(d.name),
+    design: d.id,
+    format: f.id,
+    formatLabel: f.label,
+    category: f.category,
+    shape: d.shape,
+    finish: d.finish,
+    tint: d.tint,
+    layout: f.layout,
+    price: (d.prices && d.prices[f.id]) ?? PRICES[f.id],
+    sub: f.sub,
+    blurb: f.blurb(d.name),
+    specs: f.specs(d.name),
+  }))
+);
 
 /* ---------- Urn illustrations (stand-ins until product photos are added) ---------- */
 
@@ -91,18 +138,23 @@ const SHAPES = {
     body: "M60 70 H140 C152 126 142 192 126 230 H74 C58 192 48 126 60 70 Z",
     lid: "M56 54 Q56 50 60 50 H140 Q144 50 144 54 V70 H56 Z", knob: [100, 45, 8, 6], band: 108,
   },
+  teardrop: {
+    body: "M100 38 C94 84 30 120 30 168 C30 206 60 230 100 230 C140 230 170 206 170 168 C170 120 106 84 100 38 Z",
+    lid: "M100 38 C97 62 88 80 76 96 L124 96 C112 80 103 62 100 38 Z", knob: null, band: 158,
+  },
 };
 
 let urnCount = 0;
 
-function urnSVG(shape, finish) {
+/* One urn, standing with the centre of its base at (cx, base), drawn at `scale`. */
+function urnPiece(shape, finish, cx = 100, base = 232, scale = 1) {
   const s = SHAPES[shape] || SHAPES.classic;
   const f = FINISHES[finish] || FINISHES.pearl;
   const id = "urn" + urnCount++;
   const knob = s.knob
     ? `<ellipse cx="${s.knob[0]}" cy="${s.knob[1]}" rx="${s.knob[2]}" ry="${s.knob[3]}" fill="url(#${id}g)"/>`
     : "";
-  return `<svg class="urn" viewBox="0 0 200 250" role="img" aria-label="Urn illustration">
+  return `<g transform="translate(${cx} ${base}) scale(${scale}) translate(-100 -232)">
   <defs>
     <linearGradient id="${id}g" x1="0" x2="1" y1="0" y2="0">
       <stop offset="0" stop-color="${f.d}"/><stop offset=".27" stop-color="${f.l}"/>
@@ -119,8 +171,20 @@ function urnSVG(shape, finish) {
   </g>
   <path d="${s.lid}" fill="url(#${id}g)" stroke="rgba(0,0,0,.22)" stroke-width=".8"/>
   ${knob}
-</svg>`;
+</g>`;
+}
+
+/* A single full-size urn drawing. */
+function urnSVG(shape, finish) {
+  return `<svg class="urn" viewBox="0 0 200 250" role="img" aria-label="Urn illustration">${urnPiece(shape, finish)}</svg>`;
+}
+
+/* The drawing for a product: one urn, one keepsake, or the pieces of a combo together. */
+function artSVG(p) {
+  const pieces = p.layout.map(([cx, base, scale]) => urnPiece(p.shape, p.finish, cx, base, scale)).join("");
+  return `<svg class="urn" viewBox="0 0 200 250" role="img" aria-label="${p.name} illustration">${pieces}</svg>`;
 }
 
 const money = (n) => "$" + n.toFixed(2).replace(/\.00$/, "");
 const categoryName = (id) => (CATEGORIES.find((c) => c.id === id) || {}).name || "";
+const productById = (id) => PRODUCTS.find((p) => p.id === id);

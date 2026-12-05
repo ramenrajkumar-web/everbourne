@@ -59,10 +59,7 @@ function renderLayout() {
         </div>
         <div class="foot-col">
           <span class="label">Shop</span>
-          <a href="shop.html?cat=adult">Adult urns</a>
-          <a href="shop.html?cat=keepsake">Keepsake urns</a>
-          <a href="shop.html?cat=companion">Companion urns</a>
-          <a href="shop.html?cat=pet">Pet urns</a>
+          ${CATEGORIES.map((c) => `<a href="shop.html?cat=${c.id}">${c.name}</a>`).join("")}
         </div>
       </div>
       <div class="foot-word" aria-hidden="true">Everbourne</div>
@@ -139,10 +136,10 @@ function renderBag() {
     ? lines
         .map(
           ({ p, qty }) => `<div class="bag-line">
-        <a class="thumb" href="product.html?id=${p.id}" style="background:${p.tint}">${urnSVG(p.shape, p.finish)}</a>
+        <a class="thumb" href="product.html?id=${p.id}" style="background:${p.tint}">${artSVG(p)}</a>
         <div>
           <h3>${p.name}</h3>
-          <p>${p.finishName} · ${p.capacity} cu in</p>
+          <p>${p.sub}</p>
           <div class="qty">
             <button data-qty="-1" data-id="${p.id}" aria-label="Remove one ${p.name}">−</button>
             <span>${qty}</span>
@@ -193,11 +190,11 @@ function cardHTML(p, i = 0) {
   return `<a class="card reveal" href="product.html?id=${p.id}">
     <span class="no">${pad2(i + 1)}</span>
     <div class="tile" data-cursor style="background:${p.tint}">
-      <span class="tag">${categoryName(p.category).replace(" urns", "")}</span>
-      ${urnSVG(p.shape, p.finish)}
+      <span class="tag">${p.formatLabel}</span>
+      ${artSVG(p)}
     </div>
     <div class="meta"><h3>${p.name}</h3><span>${money(p.price)}</span></div>
-    <p class="sub">${p.finishName} · ${p.capacity} cu in</p>
+    <p class="sub">${p.sub}</p>
   </a>`;
 }
 
@@ -208,18 +205,22 @@ function initHome() {
   const feature = PRODUCTS[0];
   heroUrn.innerHTML = urnSVG(feature.shape, feature.finish);
 
+  const spotlight = productById("teardrop-1-1");
   $("#hero-card").innerHTML = `
-    <div class="thumb">${urnSVG("classic", "midnight")}</div>
+    <div class="thumb">${artSVG(spotlight)}</div>
     <div class="text">
-      <span class="label">Adult urn</span>
-      <h3>Marlowe</h3>
-      <p>Midnight blue with a silver band. 210 cubic inches.</p>
+      <span class="label">Combo · 1 + 1</span>
+      <h3>${spotlight.name}</h3>
+      <p>A 10-inch urn with a matching 3-inch keepsake.</p>
     </div>`;
 
-  const tiles = [["classic", "pearl"], ["cylinder", "midnight"], ["round", "sage"], ["classic", "rose"], ["cylinder", "bronze"], ["round", "pewter"]];
-  $$(".float-tile").forEach((el, i) => (el.innerHTML = urnSVG(...tiles[i])));
+  const tiles = ["classic-urn", "monar-urn", "teardrop-urn", "tasty-keepsake", "monar-keepsake", "tasty-urn"].map(productById);
+  $$(".float-tile").forEach((el, i) => {
+    const p = tiles[i % tiles.length];
+    el.innerHTML = urnSVG(p.shape, p.finish);
+  });
 
-  $("#featured").innerHTML = PRODUCTS.filter((p) => p.category === "adult").slice(0, 4).map(cardHTML).join("");
+  $("#featured").innerHTML = PRODUCTS.filter((p) => p.category === "urn").slice(0, 4).map(cardHTML).join("");
 
   initCategories();
   initParallax();
@@ -229,20 +230,21 @@ function initHome() {
 // Category list: the image on the right changes with the hovered (or focused) item.
 function initCategories() {
   const root = $("#acts");
-  const samples = CATEGORIES.map((c) => PRODUCTS.find((p) => p.category === c.id));
+  const picks = { urn: "classic-urn", keepsake: "monar-keepsake", combo: "teardrop-1-4" };
+  const samples = CATEGORIES.map((c) => productById(picks[c.id]) || PRODUCTS.find((p) => p.category === c.id));
   const edge = (cls, par, skew, p) =>
     `<div class="acts-edge ${cls}" data-par="${par}" data-skew="${skew}" style="background:${p.tint}">${urnSVG(p.shape, p.finish)}</div>`;
   root.innerHTML = `
-    ${edge("e1", -70, 4, PRODUCTS[1])}${edge("e2", 90, -5, PRODUCTS[5])}${edge("e3", -120, -3, PRODUCTS[2])}
+    ${edge("e1", -70, 4, productById("monar-urn"))}${edge("e2", 90, -5, productById("tasty-urn"))}${edge("e3", -120, -3, productById("teardrop-urn"))}
     <div class="acts-list reveal">
-      <span class="label">Shop by need</span>
+      <span class="label">Shop by type</span>
       <div class="acts-items">
         ${CATEGORIES.map((c, i) => `<a class="act${i ? "" : " on"}" href="shop.html?cat=${c.id}" data-i="${i}" data-cursor>${c.name}</a>`).join("")}
       </div>
       <p class="acts-note" id="acts-note">${CATEGORIES[0].note}</p>
     </div>
     <div class="acts-stage reveal">
-      ${samples.map((p, i) => `<div class="act-img${i ? "" : " on"}" style="background:${p.tint}">${urnSVG(p.shape, p.finish)}</div>`).join("")}
+      ${samples.map((p, i) => `<div class="act-img${i ? "" : " on"}" style="background:${p.tint}">${artSVG(p)}</div>`).join("")}
     </div>`;
 
   const items = $$(".act", root);
@@ -321,19 +323,12 @@ function initCalculator() {
       return;
     }
     const need = Math.ceil(w);
-    let cat, text;
-    if (w <= 200) {
-      cat = "adult";
-      text = "A standard adult urn (200 cubic inches) will be the right size.";
-    } else if (w <= 400) {
-      cat = "companion";
-      text = "Choose an extra-large or companion urn, which holds up to 400 cubic inches.";
-    } else {
-      cat = "companion";
-      text = "You may need more than one urn. A funeral director can confirm the exact volume.";
-    }
+    const text =
+      w <= URN_CAPACITY
+        ? `Our ${URN_HEIGHT}-inch urns hold about ${URN_CAPACITY} cubic inches, so any of them will be the right size.`
+        : `That is more than one ${URN_HEIGHT}-inch urn holds (about ${URN_CAPACITY} cubic inches). You may need two urns; a funeral director can confirm the exact volume.`;
     out.innerHTML = `<b>At least ${need} cubic inches</b><p>${text}</p>
-      <a class="link" href="shop.html?cat=${cat}">See ${categoryName(cat).toLowerCase()}</a>`;
+      <a class="link" href="shop.html?cat=urn">See the urns</a>`;
   };
   input.addEventListener("input", update);
   update();
@@ -347,10 +342,11 @@ function initShop() {
   let active = new URLSearchParams(location.search).get("cat") || "all";
   if (active !== "all" && !CATEGORIES.some((c) => c.id === active)) active = "all";
 
-  $("#strip").innerHTML = PRODUCTS.map(
+  // The strip shows the four designs, full-size and keepsake.
+  $("#strip").innerHTML = PRODUCTS.filter((p) => p.category !== "combo").map(
     (p, i) => `<a href="product.html?id=${p.id}" style="--i:${i}" data-cursor>
       <span class="n">${pad2(i + 1)}</span>
-      <span class="t" style="background:${p.tint}">${urnSVG(p.shape, p.finish)}</span>
+      <span class="t" style="background:${p.tint}">${artSVG(p)}</span>
       <span class="cap">${p.name} — ${money(p.price)}</span>
     </a>`
   ).join("");
@@ -361,7 +357,8 @@ function initShop() {
       .join("");
     const list = PRODUCTS.filter((p) => active === "all" || p.category === active);
     grid.innerHTML = list.length ? list.map(cardHTML).join("") : `<p class="empty">Nothing here yet.</p>`;
-    $("#count").textContent = `${pad2(list.length)} ${list.length === 1 ? "urn" : "urns"}`;
+    const noun = { all: "pieces", combo: "combos", keepsake: "keepsakes" }[active] || "urns";
+    $("#count").textContent = `${pad2(list.length)} ${noun}`;
     observeReveals();
   };
   filters.addEventListener("click", (e) => {
@@ -386,12 +383,21 @@ function initProduct() {
     $("#related-section").hidden = true;
     return;
   }
-  document.title = `${p.name} ${categoryName(p.category).replace(" urns", "").toLowerCase()} urn — Everbourne`;
+  document.title = `${p.name} — Everbourne`;
   $("#crumb").textContent = p.name;
+
+  // The same design, sold the other four ways.
+  const options = PRODUCTS.filter((x) => x.design === p.design)
+    .map(
+      (x) => `<a class="option" href="product.html?id=${x.id}"${x.id === p.id ? ' aria-current="true"' : ""}>
+        <b>${x.formatLabel}</b><span>${x.sub}</span><i>${money(x.price)}</i>
+      </a>`
+    )
+    .join("");
 
   root.innerHTML = `
     <div class="stage reveal" style="background:${p.tint}">
-      ${urnSVG(p.shape, p.finish)}
+      ${artSVG(p)}
       <span class="label note">Illustration — product photo to come</span>
     </div>
     <div class="reveal">
@@ -399,30 +405,21 @@ function initProduct() {
       <h1 data-split>${p.name}</h1>
       <p class="price">${money(p.price)}</p>
       <p class="blurb">${p.blurb}</p>
+      <div class="options" aria-label="Ways to buy this design">
+        <span class="label">Choose</span>
+        ${options}
+      </div>
       <div class="buy">
         <button class="btn" data-add="${p.id}">Add to bag</button>
         <a class="btn ghost" href="index.html#guide">Check the size</a>
       </div>
       <dl class="specs">
-        <div><dt>Capacity</dt><dd>${p.capacity} cubic inches</dd></div>
-        <div><dt>Suitable for</dt><dd>${suitability(p)}</dd></div>
-        <div><dt>Height</dt><dd>${p.height} in</dd></div>
-        <div><dt>Width</dt><dd>${p.width} in</dd></div>
-        <div><dt>Finish</dt><dd>${p.finishName}</dd></div>
-        <div><dt>Material</dt><dd>${p.material}</dd></div>
+        ${p.specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}
       </dl>
     </div>`;
 
-  const others = PRODUCTS.filter((x) => x.id !== p.id);
-  const related = [...others.filter((x) => x.category === p.category), ...others.filter((x) => x.category !== p.category)];
-  $("#related").innerHTML = related.slice(0, 3).map(cardHTML).join("");
-}
-
-function suitability(p) {
-  if (p.category === "keepsake") return "A small portion of ashes";
-  if (p.category === "pet") return `Pets up to about ${p.capacity} lb`;
-  if (p.category === "companion") return `Two people, up to ${p.capacity} lb combined`;
-  return `Body weight up to about ${p.capacity} lb`;
+  // Below: the other three designs, sold the same way.
+  $("#related").innerHTML = PRODUCTS.filter((x) => x.format === p.format && x.id !== p.id).slice(0, 3).map(cardHTML).join("");
 }
 
 /* ---------- Motion ---------- */
@@ -533,7 +530,23 @@ function initCursor() {
   addEventListener("scroll", () => el.classList.remove("on"), { passive: true });
 }
 
+// The header turns to frosted glass once the page has scrolled a little.
+function initHeader() {
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    document.body.classList.toggle("scrolled", scrollY > 30);
+  };
+  addEventListener("scroll", () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(update);
+  }, { passive: true });
+  update();
+}
+
 renderLayout();
+initHeader();
 initHome();
 initShop();
 initProduct();
