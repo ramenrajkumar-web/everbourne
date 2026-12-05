@@ -620,6 +620,163 @@ function initNew() {
   reset();
 }
 
+/* In their words (after the reviews block on firstchair.app): one customer's words in
+   large letters, an arrow on each side, and a row of cards under it. Choosing a card,
+   pressing an arrow or (on a phone) sliding the cards shows another customer's words.
+   The words come from REVIEWS in js/products.js. With none, the section stays hidden.
+   index.html?reviews=preview shows it with samples that say plainly that they are samples. */
+const REVIEW_SAMPLES = [
+  { words: "This is a sample. A customer's own words will stand here, in large letters.", name: "Customer One", place: "State", bought: "classic-urn" },
+  { words: "A second sample, a little longer, to show how two or three lines of someone's words sit in the middle of the page.", name: "Customer Two", place: "State", bought: "teardrop-1-1" },
+  { words: "Sample three: a short line.", name: "Customer Three", place: "", bought: "monar-keepsake" },
+  { words: "Sample four. The underlined line on each card opens the piece that customer chose.", name: "Customer Four", place: "State", bought: "tasty-1-4" },
+  { words: "Sample five. Replace these with real words in js/products.js.", name: "Customer Five", place: "State", bought: "" },
+];
+function initReviews() {
+  const sec = $("#words");
+  if (!sec) return;
+  const sample = new URLSearchParams(location.search).get("reviews") === "preview";
+  const real = (typeof REVIEWS === "undefined" ? [] : REVIEWS).filter((r) => r && r.words && r.name);
+  const list = real.length ? real : sample ? REVIEW_SAMPLES : [];
+  if (!list.length) return; // nothing to show: the section stays hidden
+  sec.hidden = false;
+  sec.classList.toggle("single", list.length < 2);
+  if (!real.length) $("#rv-sample").hidden = false;
+
+  const quotes = $("#rv-quotes");
+  const cards = $("#rv-cards");
+  $("#rv-back").innerHTML = logoSVG("icon", "rv-logo");
+  $$("#rv-back svg").forEach((g) => { g.removeAttribute("role"); g.removeAttribute("aria-label"); });
+
+  const initials = (name) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+  const said = (words) => `“${words.trim().replace(/^["“”]+|["“”]+$/g, "")}”`;
+  quotes.innerHTML = list
+    .map((r) => `<blockquote class="rv-quote">${said(r.words).split(/\s+/).map((w, k) => `<span class="w" style="--w:${k}">${esc(w)}</span>`).join(" ")}</blockquote>`)
+    .join("");
+  cards.innerHTML = list
+    .map((r, i) => {
+      const p = r.bought ? productById(r.bought) : null;
+      return `<li class="rv-card${p ? "" : " no-line"}">
+        <span class="rv-face" aria-hidden="true">${esc(initials(r.name))}</span>
+        <button class="rv-pick" type="button" aria-pressed="false" aria-label="Show the words of ${esc(r.name)}" data-i="${i}"><b>${esc(r.name)}</b>${r.place ? `<small>${esc(r.place)}</small>` : ""}</button>
+        ${p ? `<a class="rv-bought" href="product.html?id=${p.id}">${esc(p.name)}</a>` : ""}
+      </li>`;
+    })
+    .join("");
+
+  const qs = $$(".rv-quote", quotes);
+  const cs = $$(".rv-card", cards);
+  const phone = matchMedia("(max-width: 760px)");
+  const WAIT = 7000; // how long each customer's words stay before the next, in milliseconds
+  let now = -1;
+  let seen = false; // the section has come into view
+  let timer = 0;
+  let held = false; // the pointer or the keyboard is on the section
+  let gliding = 0; // the row of cards is being moved by us, not by a finger
+
+  const centre = (i, smooth) => {
+    const c = cs[i];
+    const left = c.offsetLeft - (cards.clientWidth - c.offsetWidth) / 2;
+    const max = cards.scrollWidth - cards.clientWidth;
+    if (max <= 0) return;
+    const to = Math.max(0, Math.min(max, left));
+    clearTimeout(gliding);
+    cards.scrollTo({ left: to, behavior: smooth && !reducedMotion ? "smooth" : "auto" });
+    // If the browser did not glide there, go there anyway, and look once more to be sure.
+    // While `gliding` is set, the sliding is ours and does not choose a card.
+    let tries = 0;
+    const check = () => {
+      if (Math.abs(cards.scrollLeft - to) > 4 && tries++ < 3) {
+        cards.scrollTo({ left: to, behavior: "instant" });
+        gliding = setTimeout(check, 180);
+      } else gliding = setTimeout(() => { gliding = 0; }, 160);
+    };
+    gliding = setTimeout(check, 700);
+  };
+  const show = (i, move = true) => {
+    i = (i + list.length) % list.length;
+    if (i !== now) {
+      now = i;
+      qs.forEach((q, k) => {
+        q.classList.toggle("on", k === i && seen);
+        q.setAttribute("aria-hidden", k === i ? "false" : "true");
+      });
+      cs.forEach((c, k) => {
+        c.classList.toggle("on", k === i);
+        $(".rv-pick", c).setAttribute("aria-pressed", k === i ? "true" : "false");
+      });
+    }
+    if (move) centre(i, true);
+    wait();
+  };
+  // Move on by itself, unless someone is reading, choosing, or motion is switched off
+  const wait = () => {
+    clearTimeout(timer);
+    if (!seen || held || reducedMotion || list.length < 2 || document.hidden) return;
+    timer = setTimeout(() => show(now + 1), WAIT);
+  };
+
+  $("#rv-prev").addEventListener("click", () => show(now - 1));
+  $("#rv-next").addEventListener("click", () => show(now + 1));
+  cards.addEventListener("click", (e) => {
+    const b = e.target.closest(".rv-pick");
+    if (b) show(+b.dataset.i);
+  });
+  const hold = (on) => () => { held = on; wait(); };
+  sec.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && hold(true)());
+  sec.addEventListener("pointerleave", hold(false));
+  sec.addEventListener("focusin", hold(true));
+  sec.addEventListener("focusout", hold(false));
+  document.addEventListener("visibilitychange", wait);
+
+  // On a phone: after the cards are slid by hand, show the words of the card in the middle
+  let settle = 0;
+  cards.addEventListener("touchstart", () => { clearTimeout(gliding); gliding = 0; }, { passive: true }); // a finger takes over
+  cards.addEventListener("scroll", () => {
+    if (!phone.matches || gliding) return;
+    clearTimeout(settle);
+    settle = setTimeout(() => {
+      const mid = cards.scrollLeft + cards.clientWidth / 2;
+      let best = 0;
+      cs.forEach((c, k) => {
+        if (Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(cs[best].offsetLeft + cs[best].offsetWidth / 2 - mid)) best = k;
+      });
+      show(best, false);
+    }, 140);
+  }, { passive: true });
+
+  // A sideways stroke of the finger over the words: the next or the one before
+  let x0 = null, y0 = 0;
+  quotes.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  quotes.addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    const dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) show(now + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
+  // Begin when the section comes into view, so the first words are seen arriving
+  const begin = () => {
+    if (seen) return;
+    seen = true;
+    qs[now].classList.add("on");
+    wait();
+  };
+  show(0, false);
+  centre(0, false);
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((en) => {
+      if (en.some((e) => e.isIntersecting)) { begin(); io.disconnect(); }
+    }, { threshold: 0.3 });
+    io.observe(sec);
+    setTimeout(() => { // a tab kept in the background never reports: do not leave the words hidden
+      const r = sec.getBoundingClientRect();
+      if (!seen && r.top < innerHeight && r.bottom > 0) begin();
+    }, 1500);
+  } else begin();
+}
+
 // The small arrow on the picture cards.
 const GO_ICON = `<span class="go" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.500 9.500 9.500 2.500M4 2.500h5.500V8"/></svg></span>`;
 
@@ -719,6 +876,7 @@ function initHome() {
   showDesign(DESIGNS[0].id);
 
   initNew();
+  initReviews();
   initCalculator();
 }
 

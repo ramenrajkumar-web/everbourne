@@ -144,6 +144,21 @@ const BEST_SELLERS = ["classic-urn", "teardrop-1-1", "monar-1-4", "tasty-urn"];
    PLACEHOLDER picks: replace with your newest pieces. Three to six work well. */
 const NEW_ARRIVALS = ["teardrop-urn", "monar-urn", "tasty-1-1", "classic-1-4", "monar-4"];
 
+/* Words from customers, shown on the home page under "In their words".
+   The list is EMPTY for now, so the section stays hidden. Add to it only words that a
+   real customer wrote, and ask them first how they would like to be named.
+   (Invented reviews are against the law in the USA, and families can tell.)
+   words:  what they wrote. One or two sentences read best in large letters.
+   name:   how they wish to be named, for example "Sarah M."
+   place:  optional, for example "Ohio". Use "" for none.
+   bought: optional, the piece they chose, by its id (a design and a form, for example
+           "classic-urn", "monar-keepsake", "tasty-1-1", "teardrop-1-4", "classic-4").
+           It shows underlined on their card and opens that piece. Use "" for none.
+   Example, one customer per line, between the square brackets:
+     { words: "Their words go here.", name: "Sarah M.", place: "Ohio", bought: "classic-urn" },
+   To see how the section looks before you have any, open  index.html?reviews=preview  */
+const REVIEWS = [];
+
 /* ---------- Menus and collections ----------
 
    The four big menus in the header. Every entry opens its own collection page

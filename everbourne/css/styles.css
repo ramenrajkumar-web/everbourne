@@ -1901,3 +1901,84 @@ a:hover > * > .go svg { translate: 1px -1px; }
 @media (prefers-reduced-motion: reduce) {
   .na-row .urn, .na-row a span { transition: none; }
 }
+
+/* =====================================================================
+   Version 20 — In their words (after the reviews block on firstchair.app):
+   one customer's words in large letters in the middle, a round arrow on
+   each side, and under it a row of small cards, one for each customer.
+   The card of the words on show wears a bronze outline. On a phone the
+   cards become a row that slides sideways.
+   The words come from REVIEWS in js/products.js. While that list is
+   empty the whole section stays hidden.
+   ===================================================================== */
+.hm-words { position: relative; overflow: hidden; padding-block: clamp(70px, 8.6vw, 132px) clamp(64px, 7.6vw, 116px); background: #fff; color: var(--ink); }
+.hm-words[hidden] { display: none; }
+
+/* The faint drawing behind: our mark, large, in the middle */
+.rv-back { position: absolute; inset: 0; pointer-events: none; color: var(--bronze); }
+.rv-back svg { position: absolute; left: 50%; top: 50%; width: auto; height: 124%; transform: translate(-50%, -47%); opacity: 0.05; }
+
+/* The words, with an arrow on each side */
+.rv-stage { position: relative; display: grid; grid-template-columns: 54px minmax(0, 1fr) 54px; column-gap: clamp(14px, 3vw, 48px); align-items: center; max-width: 1180px; margin: 0 auto; padding-inline: var(--pad); text-align: center; }
+.rv-label { grid-column: 2; margin: 0; font-family: var(--sans); font-size: 11.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+.rv-mark { grid-column: 2; display: block; height: 0.5em; margin: 26px 0 12px; font-family: var(--serif); font-size: clamp(64px, 6vw, 92px); line-height: 1; color: var(--bronze); -webkit-user-select: none; user-select: none; }
+.rv-quotes { grid-column: 2; grid-row: 3; display: grid; align-items: center; min-height: 3.6em; font-family: var(--serif); font-size: clamp(27px, 3.25vw, 46px); line-height: 1.2; letter-spacing: -0.005em; }
+.rv-quote { grid-area: 1 / 1; margin: 0 auto; max-width: 21em; opacity: 0; visibility: hidden; transition: opacity 0.3s var(--soft), visibility 0s 0.3s; }
+.rv-quote.on { opacity: 1; visibility: visible; transition: opacity 0.3s var(--soft); }
+/* Each word rises into place, one after another */
+.rv-quote .w { display: inline-block; opacity: 0; transform: translateY(0.34em); transition: opacity 0s 0.3s, transform 0s 0.3s; }
+.rv-quote.on .w { opacity: 1; transform: none; transition: opacity 0.7s var(--soft), transform 0.7s var(--soft); transition-delay: calc(var(--w) * 34ms + 140ms); }
+
+.rv-nav { grid-row: 3; display: grid; place-items: center; width: 54px; height: 54px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--ink); cursor: pointer; transition: background 0.35s var(--soft), border-color 0.35s var(--soft), color 0.35s var(--soft), opacity 0.35s var(--soft); }
+.rv-nav.prev { grid-column: 1; }
+.rv-nav.next { grid-column: 3; }
+.rv-nav svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.rv-nav:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+.rv-nav:focus-visible { outline: 2px solid var(--bronze); outline-offset: 3px; }
+.hm-words.single .rv-nav { visibility: hidden; }
+
+/* The row of cards */
+.rv-cards { position: relative; display: flex; gap: 18px; max-width: 1560px; margin: clamp(40px, 4.6vw, 68px) auto 0; padding: 4px var(--pad) 8px; list-style: none; overflow-x: auto; scrollbar-width: none; }
+.rv-cards::-webkit-scrollbar { display: none; }
+.rv-cards li:first-child { margin-left: auto; }
+.rv-cards li:last-child { margin-right: auto; }
+.rv-card { position: relative; flex: none; display: grid; grid-template-columns: 40px auto; column-gap: 12px; row-gap: 3px; align-items: center; min-width: 210px; max-width: 290px; padding: 15px 20px 15px 16px; border: 2px solid transparent; border-radius: 16px; background: var(--paper); background-clip: padding-box; text-align: left; transition: border-color 0.35s var(--soft), background-color 0.35s var(--soft); }
+.rv-card:hover { background-color: var(--ivory); }
+.rv-card.on { border-color: var(--bronze); }
+.rv-face { grid-row: 1 / span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--moss); color: var(--ivory); font-family: var(--serif); font-size: 17px; line-height: 1; letter-spacing: 0.02em; }
+/* The name is the button: it covers the whole card */
+.rv-pick { grid-column: 2; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; align-self: end; }
+.rv-pick::after { content: ""; position: absolute; inset: -2px; border-radius: 16px; }
+.rv-pick:focus-visible { outline: none; }
+.rv-pick:focus-visible::after { outline: 2px solid var(--ink); outline-offset: 2px; }
+.rv-pick b { display: block; font-family: var(--sans); font-weight: 500; font-size: 14px; line-height: 1.25; }
+.rv-pick small { display: block; margin-top: 1px; font-size: 12px; color: var(--muted); }
+.rv-card.no-line .rv-pick { grid-row: 1 / span 2; align-self: center; }
+/* The piece they chose, underlined: it opens that piece */
+.rv-bought { grid-column: 2; position: relative; z-index: 1; justify-self: start; align-self: start; font-family: var(--sans); font-size: 12.5px; line-height: 1.3; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: rgba(25, 24, 20, 0.4); transition: color 0.3s var(--soft), text-decoration-color 0.3s var(--soft); }
+.rv-bought:hover { color: var(--bronze); text-decoration-color: currentColor; }
+
+/* Shown only in the sample view */
+.rv-sample { position: relative; margin: 26px auto 0; padding-inline: var(--pad); font-size: 12.5px; text-align: center; color: var(--muted); }
+.rv-sample[hidden] { display: none; }
+
+@media (max-width: 760px) {
+  .hm-words { padding-block: 62px 58px; }
+  .rv-back svg { height: 96%; }
+
+  .rv-stage { grid-template-columns: 36px minmax(0, 1fr) 36px; column-gap: 10px; padding-inline: 16px; }
+  .rv-mark { margin: 20px 0 8px; font-size: 58px; }
+  .rv-quotes { font-size: clamp(22px, 6.1vw, 26px); line-height: 1.22; min-height: 4.8em; }
+  .rv-nav { width: 36px; height: 36px; }
+  .rv-nav svg { width: 13px; height: 13px; }
+  .rv-nav:hover { background: #fff; border-color: var(--line); color: var(--ink); }
+
+  /* The cards slide sideways and stop with one in the middle */
+  .rv-cards { --cw: min(66vw, 260px); gap: 14px; margin-top: 34px; padding: 4px calc(50% - var(--cw) / 2) 8px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+  .rv-cards li:first-child, .rv-cards li:last-child { margin-inline: 0; }
+  .rv-card { width: var(--cw); min-width: 0; max-width: none; scroll-snap-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv-quote, .rv-quote.on, .rv-quote .w, .rv-quote.on .w { transition: none; }
+  .rv-quote .w { transform: none; }
+}

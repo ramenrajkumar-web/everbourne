@@ -157,6 +157,25 @@
     <div class="pcards" id="ways"></div>
   </section>
 
+  <!-- In their words: what customers have written (after the reviews block on firstchair.app).
+       One customer's words in large letters, an arrow on each side, and a row of small
+       cards under it, one for each customer. Choosing a card shows that customer's words.
+       The underlined line on a card opens the piece they chose.
+       The words are listed in js/products.js (look for REVIEWS). While that list is empty
+       this whole section stays hidden. To see it with samples: index.html?reviews=preview -->
+  <section class="hm-words" id="words" aria-label="In their words" hidden>
+    <div class="rv-back" id="rv-back" aria-hidden="true"></div>
+    <div class="rv-stage">
+      <p class="rv-label">In their words</p>
+      <span class="rv-mark" aria-hidden="true">&ldquo;</span>
+      <button class="rv-nav prev" id="rv-prev" type="button" aria-label="Previous" data-cursor><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+      <div class="rv-quotes" id="rv-quotes" aria-live="polite"></div>
+      <button class="rv-nav next" id="rv-next" type="button" aria-label="Next" data-cursor><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+    </div>
+    <ul class="rv-cards" id="rv-cards"></ul>
+    <p class="rv-sample" id="rv-sample" hidden>Sample view. These lines are placeholders, not real reviews.</p>
+  </section>
+
   <!-- Personalization: a dark band with one picture set into it. The small pictures change it. -->
   <section class="hm-band" aria-label="Personalized memorials">
     <div class="hm-band-text reveal">
