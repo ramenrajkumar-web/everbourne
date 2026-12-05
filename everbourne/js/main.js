@@ -565,6 +565,64 @@ function initFilm() {
 }
 
 /* ---------- Home ---------- */
+/* New arrivals. On a computer: a row of pieces, each opening its page.
+   On a phone: one large picture with small pictures under it. Touching a small picture
+   shows that piece large; touching the large picture, or the small picture of the piece
+   already showing, opens its page. The large pictures can also be swiped. */
+function initNew() {
+  const row = $("#na-row");
+  const view = $("#na-view");
+  if (!row || !view || typeof NEW_ARRIVALS === "undefined") return;
+  const items = NEW_ARRIVALS.map(productById).filter(Boolean);
+  if (!items.length) {
+    $("#new").hidden = true;
+    return;
+  }
+  const href = (p) => `product.html?id=${p.id}`;
+  row.style.setProperty("--n", items.length);
+  row.innerHTML = items.map((p) => `<li><a href="${href(p)}" aria-label="${esc(p.name)}" data-cursor>${artSVG(p)}<span>${esc(p.name)}</span></a></li>`).join("");
+  view.innerHTML = items.map((p) => `<a href="${href(p)}" aria-label="${esc(p.name)}">${artSVG(p)}<span>${esc(p.name)}</span></a>`).join("");
+
+  const phone = matchMedia("(max-width: 760px)");
+  const thumbs = $$("li", row);
+  let active = -1;
+  const mark = (i) => {
+    if (i === active || !thumbs[i]) return;
+    active = i;
+    thumbs.forEach((t, k) => t.classList.toggle("on", k === i));
+    const t = thumbs[i];
+    row.style.setProperty("--x", `${t.offsetLeft}px`);
+    row.style.setProperty("--w", `${t.offsetWidth}px`);
+    // Keep the small picture in sight without moving the page
+    const left = t.offsetLeft - (row.clientWidth - t.offsetWidth) / 2;
+    row.scrollLeft = Math.max(0, left);
+  };
+  row.addEventListener("click", (e) => {
+    const li = e.target.closest("li");
+    if (!li || !phone.matches) return;
+    const i = thumbs.indexOf(li);
+    if (i === active) return; // already showing: the link opens its page
+    e.preventDefault();
+    mark(i);
+    view.scrollTo({ left: i * view.clientWidth, behavior: reducedMotion ? "auto" : "smooth" });
+  });
+  // Swiping the large picture moves the mark under the small ones
+  let wait = 0;
+  view.addEventListener("scroll", () => {
+    clearTimeout(wait);
+    wait = setTimeout(() => {
+      if (view.clientWidth) mark(Math.round(view.scrollLeft / view.clientWidth));
+    }, 90);
+  }, { passive: true });
+  const reset = () => {
+    active = -1;
+    if (phone.matches) mark(view.clientWidth ? Math.round(view.scrollLeft / view.clientWidth) : 0);
+  };
+  phone.addEventListener ? phone.addEventListener("change", reset) : phone.addListener(reset);
+  addEventListener("resize", () => phone.matches && reset());
+  reset();
+}
+
 // The small arrow on the picture cards.
 const GO_ICON = `<span class="go" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.500 9.500 9.500 2.500M4 2.500h5.500V8"/></svg></span>`;
 
@@ -663,6 +721,7 @@ function initHome() {
   });
   showDesign(DESIGNS[0].id);
 
+  initNew();
   initCalculator();
 }
 

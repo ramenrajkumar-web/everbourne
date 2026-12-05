@@ -140,6 +140,10 @@ const PRODUCTS = FORMATS.flatMap((f) =>
    replace with your real best sellers once you have sales. */
 const BEST_SELLERS = ["classic-urn", "teardrop-1-1", "monar-1-4", "tasty-urn"];
 
+/* The five products shown under "New arrivals" on the home page, left to right.
+   PLACEHOLDER picks: replace with your newest pieces. Three to six work well. */
+const NEW_ARRIVALS = ["teardrop-urn", "monar-urn", "tasty-1-1", "classic-1-4", "monar-4"];
+
 /* ---------- Menus and collections ----------
 
    The four big menus in the header. Every entry opens its own collection page

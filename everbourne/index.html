@@ -113,6 +113,21 @@
     </a>
   </section>
 
+  <!-- New arrivals: a clean row of five pieces on white, with a few words under it.
+       On a phone: one large picture with small pictures under it. Touching a small
+       picture shows that piece large; touching the large picture, or the small picture
+       of the piece already showing, opens its page.
+       The five pieces are listed in js/products.js (look for NEW_ARRIVALS). -->
+  <section class="hm-new" id="new" aria-label="New arrivals">
+    <div class="na-view" id="na-view"></div>
+    <ul class="na-row" id="na-row"></ul>
+    <div class="na-text reveal">
+      <p class="na-label">New arrivals</p>
+      <h2>The latest pieces</h2>
+      <a class="na-btn" href="shop.html">Discover</a>
+    </div>
+  </section>
+
   <!-- Combos: a large panel beside two pieces and a few words -->
   <section class="hm-split" aria-label="Combos">
     <a class="hm-pane cool" id="pane-combo" href="shop.html?cat=combo" data-cursor aria-label="Shop combos"></a>
