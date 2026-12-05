@@ -14,6 +14,26 @@ const SITE = {
   email: "",
 };
 
+/* An event or holiday offer, shown on the home page (the moving band and the cards).
+   on:    true while the event runs. false for the normal page.
+   name:  the small line, for example "Memorial Day event"
+   offer: the large line, for example "15% off sitewide"
+   tag:   a few words added to each card, for example "15% off". Use "" for none.
+   note:  an optional small line under the offer, for example "Ends May 31". Use "" for none.
+   until: optional last day, written as "2027-05-31". After that day the page goes
+          back to normal by itself. Use "" to switch it off by hand.
+   The words below are only an EXAMPLE and show nothing while `on` is false.
+   To look at the event page without switching it on, open  index.html?event=preview
+   NOTE: this changes the words on the page only. It does not change any price. */
+const EVENT = {
+  on: false,
+  name: "Holiday event",
+  offer: "15% off sitewide",
+  tag: "15% off",
+  note: "",
+  until: "",
+};
+
 const CATEGORIES = [
   { id: "urn", name: "Urns", note: "Full-size urns, 10 inches tall" },
   { id: "keepsake", name: "Keepsakes", note: "Small 3-inch urns, for keeping a portion close" },

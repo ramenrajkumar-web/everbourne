@@ -565,29 +565,70 @@ function initFilm() {
 }
 
 /* ---------- Home ---------- */
+// The small arrow on the picture cards.
+const GO_ICON = `<span class="go" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.500 9.500 9.500 2.500M4 2.500h5.500V8"/></svg></span>`;
+
+/* The event that is running now, or null on a normal day. Set in js/products.js (EVENT).
+   index.html?event=preview shows the event page without switching it on. */
+function eventNow() {
+  if (typeof EVENT === "undefined" || !EVENT) return null;
+  if (new URLSearchParams(location.search).get("event") === "preview") return EVENT;
+  if (!EVENT.on) return null;
+  if (EVENT.until && new Date() > new Date(`${EVENT.until}T23:59:59`)) return null;
+  return EVENT;
+}
+
 function initHome() {
   if (!$("#film")) return;
   initFilm();
 
   // The large panels. Each shows a drawing until there are photographs or films.
   const art = (id) => artSVG(productById(id));
-  $("#tile-urn").insertAdjacentHTML("afterbegin", art("classic-urn"));
-  $("#tile-keepsake").insertAdjacentHTML("afterbegin", art("tasty-4"));
   $("#pane-combo").innerHTML = art("monar-1-4");
   $("#pane-name").insertAdjacentHTML("afterbegin", art("teardrop-1-1"));
 
   $("#featured").innerHTML = BEST_SELLERS.map(productById).filter(Boolean).map(railCard).join("");
   $("#pair-combo").innerHTML = ["classic-1-1", "teardrop-1-4"].map(productById).map(railCard).join("");
 
-  // The four designs, numbered.
-  $("#designs").innerHTML = DESIGNS.map((d, i) => {
+  // The four designs as tall picture cards. A photograph named card-<design>.jpg in the
+  // assets folder covers the drawing by itself.
+  const ev = eventNow();
+  const tag = ev && ev.tag ? ` <i>| ${esc(ev.tag)}</i>` : "";
+  document.body.classList.toggle("event-on", !!ev);
+  $("#designs").innerHTML = DESIGNS.map((d) => {
     const p = productById(`${d.id}-urn`);
-    return `<a href="product.html?id=${p.id}" style="--i:${i}" data-cursor>
-      <span class="n">${pad2(i + 1)}</span>
-      <span class="t" style="background:${d.tint}">${artSVG(p)}</span>
-      <span class="cap">${d.name}</span>
+    return `<a class="pcard" href="product.html?id=${p.id}" style="--tint:${d.tint}" data-cursor>
+      ${artSVG(p)}
+      <img class="pc-photo" src="assets/card-${d.id}.jpg" alt="" loading="lazy" onload="this.classList.add('on')" onerror="this.remove()">
+      <span class="pc-cap"><b>${d.name}${tag}</b>${GO_ICON}</span>
     </a>`;
   }).join("");
+
+  // The moving band: the event when one is running, the normal words otherwise.
+  const band = $("#event");
+  if (band) {
+    if (ev) {
+      $("#event-name").textContent = ev.name || "";
+      $("#event-offer").textContent = ev.offer || "";
+      const note = $("#event-note");
+      note.textContent = ev.note || "";
+      note.hidden = !ev.note;
+      band.setAttribute("aria-label", ev.name || "Event");
+    }
+    const links = [
+      ["Urns", "shop.html?cat=urn", "classic-urn"],
+      ["Keepsakes", "shop.html?cat=keepsake", "tasty-keepsake"],
+      ["Combos", "shop.html?cat=combo", "monar-1-4"],
+      ["All pieces", "shop.html", "teardrop-urn"],
+    ];
+    $("#event-cards").innerHTML = links.map(([name, href, id]) => {
+      const p = productById(id);
+      return `<a class="ev-card" href="${href}" style="--tint:${p ? p.tint || "#DDD9CC" : "#DDD9CC"}">
+        <span class="ev-art">${p ? (p.format === "keepsake" ? urnSVG(p.shape, p.finish) : artSVG(p)) : ""}</span>
+        <span class="ev-cap"><b>${name}${tag}</b>${GO_ICON}</span>
+      </a>`;
+    }).join("");
+  }
 
   // Personalization band: the small pictures change the large one.
   const inset = $("#inset-art");

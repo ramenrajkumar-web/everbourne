@@ -79,25 +79,29 @@
     <div class="wrap"><div class="rail-bar" aria-hidden="true"><i></i></div></div>
   </section>
 
-  <!-- The four designs, numbered. The one under the pointer widens. -->
-  <section class="hm-designs" aria-label="The four designs">
-    <div class="wrap">
-      <div class="rail-head">
-        <h2>Four designs</h2>
-        <span class="hm-note">Each as an urn, a keepsake or a set</span>
-      </div>
-      <div class="strip" id="designs"></div>
+  <!-- The four designs as tall picture cards, edge to edge. On a phone they slide sideways.
+       Each card shows a drawing until there is a photograph. To use a photograph, put it
+       in the assets folder with one of these names; it then shows by itself:
+       card-classic.jpg, card-monar.jpg, card-tasty.jpg, card-teardrop.jpg  (tall pictures, about 900 x 1300) -->
+  <section class="hm-cards" aria-label="The four designs">
+    <div class="wrap rail-head">
+      <h2>Four designs</h2>
+      <span class="hm-note">Each as an urn, a keepsake or a set</span>
     </div>
+    <div class="pcards" id="designs"></div>
   </section>
 
-  <!-- Two large tiles, edge to edge: urns and keepsakes -->
-  <section class="hm-duo" aria-label="Shop by type">
-    <a class="hm-tile" id="tile-urn" href="shop.html?cat=urn" data-cursor>
-      <span class="hm-cap"><b>Urns</b><i>Full size, 10 inches tall</i><u>Shop now</u></span>
-    </a>
-    <a class="hm-tile dark" id="tile-keepsake" href="shop.html?cat=keepsake" data-cursor>
-      <span class="hm-cap"><b>Keepsakes</b><i>3 inches tall, to keep close or share</i><u>Shop now</u></span>
-    </a>
+  <!-- The moving band. On normal days it shows the words below.
+       During an event or a holiday it shows the event instead: switch that on in
+       js/products.js (look for EVENT near the top). Nothing in this file needs changing. -->
+  <section class="hm-event" id="event" aria-label="The collection">
+    <div class="ev-back" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ev-head reveal">
+      <p class="ev-name" id="event-name">The collection</p>
+      <h2 class="ev-offer" id="event-offer">Urns, keepsakes and sets</h2>
+      <p class="ev-note" id="event-note" hidden></p>
+    </div>
+    <div class="ev-cards" id="event-cards"></div>
   </section>
 
   <!-- Combos: a large panel beside two pieces and a few words -->

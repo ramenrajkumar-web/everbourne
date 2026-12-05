@@ -1734,3 +1734,107 @@ body { font-size: 16.5px; line-height: 1.6; }
 @media (prefers-reduced-motion: reduce) {
   .js .film-word, .js body:not(.ready) .film-word { opacity: 1; transition: none; }
 }
+
+/* =====================================================================
+   Version 18 — tall picture cards and the moving band (after the cards
+   and the animated sale band on the Liverpool FC shop), in our lettering
+   and colours. The band shows an event when one is switched on in
+   js/products.js (EVENT), and the normal words on every other day.
+   ===================================================================== */
+
+/* The small arrow on a card */
+.go { display: inline-grid; place-items: center; width: 32px; height: 18px; border-radius: 99px; background: var(--bronze); color: #fff; transition: background 0.35s var(--soft), color 0.35s var(--soft); }
+.go svg { width: 9px; height: 9px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: translate 0.4s var(--soft); }
+a:hover > * > .go svg { translate: 1px -1px; }
+
+/* ---- Tall picture cards: the four designs ---- */
+.hm-cards { padding-block: 0 clamp(64px, 8vw, 112px); }
+.hm-cards .rail-head { margin-bottom: clamp(22px, 2.6vw, 34px); }
+.pcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: #f2eee2; }
+.pcard { position: relative; display: block; height: clamp(420px, 70vh, 700px); overflow: hidden; isolation: isolate; background: #0d0f0b; color: #f2eee2; }
+/* A pool of light on a dark wall, in the colour of the design */
+.pcard::before { content: ""; position: absolute; inset: -6%; z-index: -1; background: radial-gradient(58% 44% at 50% 43%, #4a5343 0%, #1f231c 50%, #0d0f0b 100%); transition: transform 1.4s var(--soft), opacity 0.8s var(--soft); opacity: 0.86; }
+@supports (background: color-mix(in srgb, red, blue)) {
+  .pcard::before { background: radial-gradient(58% 44% at 50% 43%, color-mix(in srgb, var(--tint) 50%, #2a2e25) 0%, color-mix(in srgb, var(--tint) 13%, #1a1d17) 48%, #0d0f0b 100%); }
+}
+.pcard::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.62) 100%); }
+.pcard .urn { position: absolute; left: 50%; top: 44%; width: auto; height: 50%; max-width: 78%; translate: -50% -50%; filter: drop-shadow(0 30px 34px rgba(0, 0, 0, 0.5)); transition: transform 1.4s var(--soft); }
+.pc-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.8s var(--soft), transform 1.4s var(--soft); }
+.pc-photo.on { opacity: 1; }
+.pcard:hover::before { opacity: 1; transform: scale(1.06); }
+.pcard:hover .urn, .pcard:hover .pc-photo { transform: scale(1.045); }
+.pc-cap { position: absolute; left: clamp(16px, 1.7vw, 26px); right: clamp(16px, 1.7vw, 26px); bottom: clamp(18px, 1.9vw, 28px); z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 13px; }
+.pc-cap b, .ev-cap b { font-family: var(--sans); font-weight: 500; font-size: 13.5px; line-height: 1.3; letter-spacing: 0.12em; text-transform: uppercase; }
+.pc-cap b i, .ev-cap b i { font-style: normal; font-weight: 400; }
+.pcard:hover .go { background: #f2eee2; color: var(--ink); }
+
+/* ---- The moving band ---- */
+.hm-event { position: relative; display: flex; align-items: center; justify-content: space-between; gap: clamp(28px, 5vw, 80px); min-height: clamp(520px, 80vh, 780px); padding: clamp(60px, 8vw, 120px) var(--pad); overflow: hidden; isolation: isolate; background: #11150f; color: #f2eee2; --f1: #7f9076; --f2: #4d5c48; --f3: #b9c2a8; }
+.event-on .hm-event { background: #120c07; --f1: #b98a50; --f2: #7c4c22; --f3: #dfc08e; }
+
+/* Slow tongues of light, after the flame in the mark */
+.ev-back { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.ev-back i { position: absolute; bottom: -22%; left: var(--x); width: var(--w); height: var(--h, 128%); border-radius: 58% 42% 50% 50% / 88% 84% 16% 12%; background: linear-gradient(to top, var(--c) 0%, var(--c) 34%, transparent 96%); filter: blur(14px); opacity: var(--o, 0.5); transform-origin: 50% 100%; will-change: transform; animation: evFlame var(--d) ease-in-out var(--delay, 0s) infinite alternate; }
+.ev-back i::after { content: ""; position: absolute; left: 30%; right: 26%; bottom: 0; height: 74%; border-radius: inherit; background: linear-gradient(to top, var(--f3) 0%, transparent 90%); opacity: 0.34; }
+.ev-back i:nth-child(1) { --x: -6%; --w: 25%; --h: 118%; --c: var(--f2); --d: 11s; --o: 0.95; }
+.ev-back i:nth-child(2) { --x: 17%; --w: 21%; --h: 138%; --c: var(--f1); --d: 14s; --delay: -6s; --o: 0.62; }
+.ev-back i:nth-child(3) { --x: 38%; --w: 27%; --h: 112%; --c: var(--f2); --d: 12s; --delay: -3s; --o: 0.9; }
+.ev-back i:nth-child(4) { --x: 59%; --w: 19%; --h: 142%; --c: var(--f1); --d: 16s; --delay: -9s; --o: 0.5; }
+.ev-back i:nth-child(5) { --x: 78%; --w: 28%; --h: 124%; --c: var(--f2); --d: 10s; --delay: -11s; --o: 0.92; }
+.ev-back::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 9, 6, 0.5) 0%, rgba(8, 9, 6, 0.14) 55%, rgba(8, 9, 6, 0.36) 100%), linear-gradient(180deg, rgba(8, 9, 6, 0.34) 0%, rgba(8, 9, 6, 0) 42%, rgba(8, 9, 6, 0.36) 100%); }
+@keyframes evFlame {
+  0% { transform: translate3d(-14%, 8%, 0) rotate(-19deg) scale(0.9, 0.8); }
+  50% { transform: translate3d(4%, -3%, 0) rotate(5deg) scale(1.1, 1.05); }
+  100% { transform: translate3d(15%, -10%, 0) rotate(20deg) scale(0.94, 1.2); }
+}
+
+/* The words */
+.ev-head { min-width: 0; max-width: 62%; }
+.ev-name { margin: 0 0 0.35em; font-family: var(--display); font-size: clamp(17px, 2.5vw, 38px); line-height: 1.15; letter-spacing: 0.04em; text-transform: uppercase; }
+.ev-offer { font-family: var(--display); font-weight: 400; font-size: clamp(38px, 6.5vw, 104px); line-height: 1; letter-spacing: -0.005em; text-transform: uppercase; text-wrap: balance; }
+.ev-note { margin: clamp(16px, 2vw, 26px) 0 0; font-size: 11.5px; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.78; }
+.ev-note[hidden] { display: none; }
+
+/* The small cards */
+.ev-cards { flex: none; display: flex; flex-direction: column; gap: 12px; width: min(350px, 31vw); }
+.ev-card { position: relative; display: flex; align-items: center; height: 98px; padding: 0 20px; border-radius: 8px; overflow: hidden; isolation: isolate; background: #0b0c09; color: #f2eee2; transition: scale 0.25s var(--soft); }
+.ev-art { position: absolute; top: 0; bottom: 0; right: 0; z-index: -1; width: 52%; background: radial-gradient(70% 90% at 62% 50%, #4a5343 0%, #1b1e18 62%, #0b0c09 100%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 46%); mask-image: linear-gradient(90deg, transparent 0%, #000 46%); transition: opacity 0.5s var(--soft); opacity: 0.9; }
+@supports (background: color-mix(in srgb, red, blue)) {
+  .ev-art { background: radial-gradient(70% 90% at 62% 50%, color-mix(in srgb, var(--tint) 46%, #2a2e25) 0%, color-mix(in srgb, var(--tint) 10%, #171a14) 62%, #0b0c09 100%); }
+}
+.ev-art .urn { position: absolute; right: 12%; top: 50%; width: auto; height: 128%; translate: 0 -46%; transition: transform 1s var(--soft); }
+.ev-cap { display: flex; flex-direction: column; align-items: flex-start; gap: 11px; }
+.ev-cap b { font-size: 12.5px; }
+.ev-card .go { background: #f2eee2; color: var(--ink); }
+.ev-card:hover .ev-art { opacity: 1; }
+.ev-card:hover .ev-art .urn { transform: scale(1.07); }
+.ev-card:hover .go { background: var(--bronze); color: #fff; }
+.ev-card:active { scale: 0.985; }
+
+@media (max-width: 1080px) {
+  .pcard { height: clamp(360px, 56vw, 560px); }
+  .pc-cap b { font-size: 12px; }
+}
+@media (max-width: 760px) {
+  /* Phone: the tall cards slide sideways, one and a part of the next in view */
+  .hm-cards { padding-bottom: 56px; }
+  .pcards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .pcards::-webkit-scrollbar { display: none; }
+  .pcard { flex: 0 0 78vw; height: min(108vw, 72svh); scroll-snap-align: start; }
+  .pc-cap { left: 16px; right: 16px; bottom: 18px; }
+  .pc-cap b { font-size: 13px; }
+
+  /* Phone: the words on top, the small cards in a row that slides */
+  .hm-event { flex-direction: column; align-items: stretch; justify-content: space-between; gap: 44px; min-height: min(118vw, 470px); padding: 60px 0 18px; }
+  .ev-head { max-width: none; padding-inline: var(--pad); }
+  .ev-name { font-size: clamp(17px, 5.2vw, 24px); }
+  .ev-offer { font-size: clamp(38px, 12.4vw, 60px); }
+  .ev-cards { flex-direction: row; gap: 10px; width: auto; padding-inline: var(--pad); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); scrollbar-width: none; }
+  .ev-cards::-webkit-scrollbar { display: none; }
+  .ev-card { flex: 0 0 min(84vw, 380px); height: 118px; scroll-snap-align: start; }
+  .ev-back i { width: calc(var(--w) * 1.9); left: calc(var(--x) * 1.15 - 8%); filter: blur(11px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ev-back i { animation: none; }
+  .pcard::before, .pcard .urn, .pc-photo, .ev-art .urn { transition: none; }
+}
