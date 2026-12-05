@@ -108,6 +108,10 @@ const PRODUCTS = FORMATS.flatMap((f) =>
   }))
 );
 
+/* The four products shown under "Best sellers" on the home page. PLACEHOLDER picks:
+   replace with your real best sellers once you have sales. */
+const BEST_SELLERS = ["classic-urn", "teardrop-1-1", "monar-1-4", "tasty-urn"];
+
 /* ---------- Urn illustrations (stand-ins until product photos are added) ---------- */
 
 const FINISHES = {

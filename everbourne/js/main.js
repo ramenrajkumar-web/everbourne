@@ -7,36 +7,79 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const pad2 = (n) => String(n).padStart(2, "0");
 
+/* Main menu. `sub` items open as a dropdown under the link. */
+const byDesign = (format, word) => DESIGNS.map((d) => [`${d.name} ${word}`, `product.html?id=${d.id}-${format}`]);
 const NAV = [
-  ["Collection", "shop.html"],
-  ["Our name", "index.html#name"],
-  ["Size guide", "index.html#guide"],
-  ["Questions", "index.html#faq"],
+  { t: "Home", h: "index.html" },
+  { t: "Urns", h: "shop.html?cat=urn", sub: [...byDesign("urn", "Urn"), ["All urns", "shop.html?cat=urn"]] },
+  { t: "Keepsakes", h: "shop.html?cat=keepsake", sub: [...byDesign("keepsake", "Keepsake"), ["All keepsakes", "shop.html?cat=keepsake"]] },
+  {
+    t: "Combos", h: "shop.html?cat=combo",
+    sub: [
+      ["Urn + Keepsake (1 + 1)", "shop.html?cat=combo&type=1-1"],
+      ["Urn + 4 Keepsakes (1 + 4)", "shop.html?cat=combo&type=1-4"],
+      ["Set of 4 Keepsakes", "shop.html?cat=combo&type=4"],
+      ["All combos", "shop.html?cat=combo"],
+    ],
+  },
+  { t: "Size guide", h: "index.html#guide" },
+  { t: "Our name", h: "index.html#name" },
+  { t: "Questions", h: "index.html#faq" },
 ];
+
+const ICON = {
+  search: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>`,
+  heart: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.7a4.300 4.300 0 0 1 7.500 2.600c0 5.600-7.500 10.200-7.500 10.200z"/></svg>`,
+  bag: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.500h14l-1 12H6z"/><path d="M9 8.500V7a3 3 0 0 1 6 0v1.500"/></svg>`,
+  chevron: `<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>`,
+  arrow: `<svg viewBox="0 0 20 10" aria-hidden="true"><path d="M0 5h18M14 1l4 4-4 4"/></svg>`,
+};
 
 /* ---------- Header, footer, bag drawer ---------- */
 function renderLayout() {
   const dark = document.body.hasAttribute("data-hero");
-  const links = NAV.map(([t, h]) => `<a href="${h}">${t}</a>`).join("");
+  const links = NAV.map((n) => `<a href="${n.h}">${n.t}</a>`).join("");
+  const mainNav = NAV.map((n) =>
+    n.sub
+      ? `<div class="nav-item has-sub">
+          <a href="${n.h}" aria-haspopup="true">${n.t}${ICON.chevron}</a>
+          <div class="nav-drop">${n.sub.map(([t, h]) => `<a href="${h}">${t}</a>`).join("")}</div>
+        </div>`
+      : `<div class="nav-item"><a href="${n.h}">${n.t}</a></div>`
+  ).join("");
 
   document.body.insertAdjacentHTML(
     "afterbegin",
     `<header class="site-header ${dark ? "on-dark" : "solid"}">
-      <nav aria-label="Main">${links}</nav>
-      <a class="brand" href="index.html" aria-label="Everbourne home"><b>EVERBOURNE</b><span>MEMORIAL URNS</span></a>
-      <div class="header-right">
-        <button class="bag-btn" data-bag-open aria-haspopup="dialog">Bag (<span data-bag-count>0</span>)</button>
-        <button class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+      <div class="header-top">
+        <span class="header-note">Delivered across the USA</span>
+        <a class="brand" href="index.html" aria-label="Everbourne home">${logoSVG("horizontal")}</a>
+        <div class="header-right">
+          <button class="icon-btn" data-search-open aria-label="Search" aria-haspopup="dialog">${ICON.search}</button>
+          <a class="icon-btn" href="shop.html?cat=saved" aria-label="Saved items">${ICON.heart}<span class="badge" data-saved-count hidden></span></a>
+          <button class="icon-btn" data-bag-open aria-label="Bag" aria-haspopup="dialog">${ICON.bag}<span class="badge" data-bag-count data-hide-zero>0</span></button>
+          <button class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+        </div>
       </div>
+      <nav class="main-nav" aria-label="Main">${mainNav}</nav>
     </header>
+    <div class="search" id="search" role="dialog" aria-label="Search" aria-hidden="true">
+      <div class="search-bar">
+        ${ICON.search}
+        <input type="search" id="search-input" placeholder="Search urns, keepsakes and combos" autocomplete="off" aria-label="Search the collection">
+        <button class="menu-btn" style="display:block" data-search-close>Close</button>
+      </div>
+      <div class="search-results" id="search-results"></div>
+    </div>
+    <div class="search-overlay" data-search-close></div>
     <div class="menu" id="menu" aria-hidden="true">
       <div class="menu-top">
         <span class="label">Menu</span>
-        <a class="brand" href="index.html"><b>EVERBOURNE</b><span>MEMORIAL URNS</span></a>
+        <a class="brand" href="index.html" aria-label="Everbourne home">${logoSVG("horizontal")}</a>
         <button class="menu-btn" data-menu-close>Close</button>
       </div>
       <nav class="menu-rows" aria-label="Menu">
-        ${NAV.map(([t, h], i) => `<a href="${h}" style="--i:${i}" data-cursor><span>${t}</span></a>`).join("")}
+        ${NAV.map((n, i) => `<a href="${n.h}" style="--i:${i}" data-cursor><span>${n.t}</span></a>`).join("")}
       </nav>
       <div class="menu-foot">
         <span>© ${new Date().getFullYear()} Everbourne</span>
@@ -64,8 +107,17 @@ function renderLayout() {
       </div>
       <div class="foot-word" aria-hidden="true">Everbourne</div>
       <div class="foot-bar">
-        <span>© ${new Date().getFullYear()} Everbourne. All rights reserved.</span>
-        <span>Delivered across the USA</span>
+        <span>© ${new Date().getFullYear()} Everbourne</span>
+        <nav class="foot-links" aria-label="Policies">
+          <a href="policies.html#refunds">Refund policy</a>
+          <a href="policies.html#privacy">Privacy policy</a>
+          <a href="policies.html#terms">Terms of service</a>
+          <a href="policies.html#shipping">Shipping policy</a>
+          <a href="policies.html#contact">Contact information</a>
+        </nav>
+        <div class="pay" aria-label="Cards we plan to accept">
+          <span>Visa</span><span>Mastercard</span><span>Amex</span><span>Discover</span>
+        </div>
       </div>
     </footer>
     <div class="bag-overlay" data-bag-close></div>
@@ -129,7 +181,10 @@ function renderBag() {
   const count = lines.reduce((n, l) => n + l.qty, 0);
   const total = lines.reduce((n, l) => n + l.qty * l.p.price, 0);
 
-  $$("[data-bag-count]").forEach((el) => (el.textContent = count));
+  $$("[data-bag-count]").forEach((el) => {
+    el.textContent = count;
+    if (el.hasAttribute("data-hide-zero")) el.hidden = !count;
+  });
   $("#bag-total").textContent = money(total);
   $(".bag-foot").hidden = !lines.length;
   $("#bag-items").innerHTML = lines.length
@@ -185,6 +240,83 @@ function initBag() {
   });
 }
 
+/* ---------- Saved items (kept on this device) ---------- */
+const SAVED_KEY = "everbourne-saved";
+let saved = [];
+try {
+  saved = (JSON.parse(localStorage.getItem(SAVED_KEY)) || []).filter((id) => productById(id));
+} catch (e) {
+  saved = [];
+}
+
+function renderSaved() {
+  $$("[data-saved-count]").forEach((el) => {
+    el.textContent = saved.length;
+    el.hidden = !saved.length;
+  });
+  $$("[data-save]").forEach((btn) => {
+    const on = saved.includes(btn.dataset.save);
+    btn.setAttribute("aria-pressed", String(on));
+    btn.querySelector("span").textContent = on ? "Saved" : "Save";
+  });
+}
+
+function initSaved() {
+  renderSaved();
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-save]");
+    if (!btn) return;
+    const id = btn.dataset.save;
+    saved = saved.includes(id) ? saved.filter((x) => x !== id) : [...saved, id];
+    try {
+      localStorage.setItem(SAVED_KEY, JSON.stringify(saved));
+    } catch (err) {
+      /* storage unavailable: saved for this page only */
+    }
+    renderSaved();
+  });
+}
+
+/* ---------- Search ---------- */
+function initSearch() {
+  const panel = $("#search");
+  const input = $("#search-input");
+  const out = $("#search-results");
+  const row = (p) => `<a class="search-row" href="product.html?id=${p.id}">
+      <span class="thumb" style="background:${p.tint}">${artSVG(p)}</span>
+      <span class="name">${p.name}<small>${p.sub}</small></span>
+      <span class="price">${money(p.price)}</span>
+    </a>`;
+  const draw = () => {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) {
+      out.innerHTML = `<span class="label">Popular</span>${PRODUCTS.filter((p) => p.category === "urn").map(row).join("")}`;
+      return;
+    }
+    const hits = PRODUCTS.filter((p) => {
+      const hay = `${p.name} ${p.sub} ${p.formatLabel} ${categoryName(p.category)}`.toLowerCase();
+      return words.every((w) => hay.includes(w));
+    });
+    out.innerHTML = hits.length
+      ? `<span class="label">${hits.length} ${hits.length === 1 ? "result" : "results"}</span>${hits.slice(0, 8).map(row).join("")}`
+      : `<p class="search-empty">Nothing matches "${input.value.replace(/[<>&"]/g, "")}". Try "urn", "keepsake" or a design name.</p>`;
+  };
+  const setOpen = (open) => {
+    document.body.classList.toggle("search-open", open);
+    panel.setAttribute("aria-hidden", String(!open));
+    if (open) {
+      draw();
+      setTimeout(() => input.focus(), 60);
+    }
+  };
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-search-open]")) setOpen(true);
+    else if (e.target.closest("[data-search-close]")) setOpen(false);
+  });
+  document.addEventListener("keydown", (e) => e.key === "Escape" && setOpen(false));
+  input.addEventListener("input", draw);
+}
+
 /* ---------- Product card ---------- */
 function cardHTML(p, i = 0) {
   return `<a class="card reveal" href="product.html?id=${p.id}">
@@ -220,7 +352,7 @@ function initHome() {
     el.innerHTML = urnSVG(p.shape, p.finish);
   });
 
-  $("#featured").innerHTML = PRODUCTS.filter((p) => p.category === "urn").slice(0, 4).map(cardHTML).join("");
+  $("#featured").innerHTML = BEST_SELLERS.map(productById).filter(Boolean).map(cardHTML).join("");
 
   initCategories();
   initParallax();
@@ -339,8 +471,11 @@ function initShop() {
   const grid = $("#shop-grid");
   if (!grid) return;
   const filters = $("#filters");
-  let active = new URLSearchParams(location.search).get("cat") || "all";
-  if (active !== "all" && !CATEGORIES.some((c) => c.id === active)) active = "all";
+  const params = new URLSearchParams(location.search);
+  let active = params.get("cat") || "all";
+  let type = params.get("type"); // one kind of combo, e.g. "1-4"
+  if (active !== "all" && active !== "saved" && !CATEGORIES.some((c) => c.id === active)) active = "all";
+  if (active !== "combo" || !FORMATS.some((f) => f.id === type)) type = null;
 
   // The strip shows the four designs, full-size and keepsake.
   $("#strip").innerHTML = PRODUCTS.filter((p) => p.category !== "combo").map(
@@ -352,12 +487,19 @@ function initShop() {
   ).join("");
 
   const draw = () => {
-    filters.innerHTML = [{ id: "all", name: "All" }, ...CATEGORIES]
+    const tabs = [{ id: "all", name: "All" }, ...CATEGORIES];
+    if (active === "saved" || saved.length) tabs.push({ id: "saved", name: "Saved" });
+    filters.innerHTML = tabs
       .map((c) => `<button class="chip" data-cat="${c.id}" aria-pressed="${c.id === active}">${c.name}</button>`)
       .join("");
-    const list = PRODUCTS.filter((p) => active === "all" || p.category === active);
-    grid.innerHTML = list.length ? list.map(cardHTML).join("") : `<p class="empty">Nothing here yet.</p>`;
-    const noun = { all: "pieces", combo: "combos", keepsake: "keepsakes" }[active] || "urns";
+    const list =
+      active === "saved"
+        ? PRODUCTS.filter((p) => saved.includes(p.id))
+        : PRODUCTS.filter((p) => (active === "all" || p.category === active) && (!type || p.format === type));
+    grid.innerHTML = list.length
+      ? list.map(cardHTML).join("")
+      : `<p class="empty">${active === "saved" ? "Nothing saved yet. Open any urn and choose Save to keep it here." : "Nothing here yet."}</p>`;
+    const noun = { all: "pieces", combo: "combos", keepsake: "keepsakes", saved: "saved" }[active] || "urns";
     $("#count").textContent = `${pad2(list.length)} ${noun}`;
     observeReveals();
   };
@@ -365,6 +507,7 @@ function initShop() {
     const btn = e.target.closest(".chip");
     if (!btn) return;
     active = btn.dataset.cat;
+    type = null;
     history.replaceState(null, "", active === "all" ? "shop.html" : `shop.html?cat=${active}`);
     draw();
   });
@@ -412,6 +555,7 @@ function initProduct() {
       <div class="buy">
         <button class="btn" data-add="${p.id}">Add to bag</button>
         <a class="btn ghost" href="index.html#guide">Check the size</a>
+        <button class="btn ghost save-btn" data-save="${p.id}" aria-pressed="false">${ICON.heart}<span>Save</span></button>
       </div>
       <dl class="specs">
         ${p.specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}
@@ -483,7 +627,7 @@ function initIntro() {
   }
   document.body.insertAdjacentHTML(
     "beforeend",
-    `<div class="intro" aria-hidden="true"><div><div class="mono">E<i>b</i></div><span>Everbourne</span></div></div>`
+    `<div class="intro" aria-hidden="true"><div>${logoSVG("icon", "intro-mark")}${logoSVG("wordmark", "intro-word")}</div></div>`
   );
   setTimeout(ready, 1500);
   setTimeout(() => $(".intro")?.remove(), 2700);
@@ -551,6 +695,8 @@ initHome();
 initShop();
 initProduct();
 initBag();
+initSaved();
+initSearch();
 initIntro();
 initTransitions();
 initCursor();
