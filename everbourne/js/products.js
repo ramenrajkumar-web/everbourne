@@ -319,8 +319,49 @@ function urnSVG(shape, finish) {
   return `<svg class="urn" viewBox="0 0 200 250" role="img" aria-label="Urn illustration">${urnPiece(shape, finish)}</svg>`;
 }
 
-/* The drawing for a product: one urn, one keepsake, or the pieces of a combo together. */
+/* Photographs. A product listed here shows its photograph in place of its drawing,
+   everywhere on the site. Use a picture with a transparent background (PNG or WebP), so
+   the colour of the page shows around the piece.
+   src: the file, in the assets folder.
+   w, h: the size of the picture in pixels.
+   box: where the piece itself is inside the picture, in pixels: left, top, right, bottom
+        (without its shadow). It lets the photograph stand exactly where the drawing stood.
+   To go back to the drawing, delete the product's line. */
+const PHOTOS = {
+  "classic-urn": { src: "assets/classic-urn.webp", w: 1498, h: 2000, box: [478, 208, 1412, 1762] },
+};
+
+/* A photograph, placed inside the same frame as the drawings so it can stand in for one. */
+function photoSVG(p, ph) {
+  const [l, t, r, b] = ph.box;
+  const one = p.layout.length === 1;
+  const [cx, base, sc] = one ? p.layout[0] : [100, 232, 1];
+  const k = Math.min((196 * sc) / (b - t), one ? Infinity : 184 / (r - l)); // picture pixels to frame units
+  const x = cx - ((l + r) / 2) * k;
+  const y = base - 2 * sc - b * k;
+  const n = (v) => +v.toFixed(2);
+  const [W, H] = [ph.w * k, ph.h * k];
+  // The sides of the picture fade out beside the piece, so a shadow that runs to the
+  // edge of the picture ends softly instead of being cut off in a straight line.
+  const id = "urn" + urnCount++;
+  const fl = n((l * 0.6) / ph.w);
+  const fr = n((r + (ph.w - r) * 0.12) / ph.w);
+  return `<svg class="urn photo" viewBox="0 0 200 250" role="img" aria-label="${p.name}">
+  <defs>
+    <linearGradient id="${id}f" gradientUnits="userSpaceOnUse" x1="${n(x)}" x2="${n(x + W)}" y1="0" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="${fl}" stop-color="#fff"/>
+      <stop offset="${fr}" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="${id}m" maskUnits="userSpaceOnUse" x="${n(x)}" y="${n(y)}" width="${n(W)}" height="${n(H)}"><rect x="${n(x)}" y="${n(y)}" width="${n(W)}" height="${n(H)}" fill="url(#${id}f)"/></mask>
+  </defs>
+  <image href="${ph.src}" x="${n(x)}" y="${n(y)}" width="${n(W)}" height="${n(H)}" mask="url(#${id}m)"/>
+</svg>`;
+}
+
+/* The picture for a product: its photograph if it has one, otherwise its drawing
+   (one urn, one keepsake, or the pieces of a combo together). */
 function artSVG(p) {
+  if (PHOTOS[p.id]) return photoSVG(p, PHOTOS[p.id]);
   const pieces = p.layout.map(([cx, base, scale]) => urnPiece(p.shape, p.finish, cx, base, scale)).join("");
   return `<svg class="urn" viewBox="0 0 200 250" role="img" aria-label="${p.name} illustration">${pieces}</svg>`;
 }

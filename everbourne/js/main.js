@@ -1181,7 +1181,7 @@ function initProduct() {
           <div class="pp-slide">${scaleSVG(p)}</div>
         </div>
         <div class="pp-gbar">
-          <span class="pp-cap">${CAPS[0]}</span>
+          <span class="pp-cap" data-first="${typeof PHOTOS !== "undefined" && PHOTOS[p.id] ? esc(p.name) : CAPS[0]}">${typeof PHOTOS !== "undefined" && PHOTOS[p.id] ? esc(p.name) : CAPS[0]}</span>
           <span class="pp-nav">
             <span class="pp-count">01 / 02</span>
             <button type="button" data-slide="-1" aria-label="Previous picture">Prev</button>
@@ -1261,7 +1261,8 @@ function initProduct() {
     track.addEventListener("scroll", () => {
       const i = Math.min(CAPS.length - 1, Math.round(track.scrollLeft / track.clientWidth));
       $(".pp-count", root).textContent = `${pad2(i + 1)} / ${pad2(CAPS.length)}`;
-      $(".pp-cap", root).textContent = CAPS[i];
+      const cap = $(".pp-cap", root);
+      cap.textContent = i === 0 ? cap.dataset.first : CAPS[i]; // a product with a photograph is not called an illustration
     }, { passive: true });
   };
 
