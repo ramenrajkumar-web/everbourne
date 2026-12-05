@@ -1336,3 +1336,187 @@ body { font-size: 16.5px; line-height: 1.6; }
   .lp-grid .card .meta { margin-top: 10px; }
   .card-heart, .rail-heart { top: 2px; right: 2px; }
 }
+
+/* =====================================================================
+   Version 12 — homepage, plain and editorial: a full-width hero with the
+   name across the bottom, two edge-to-edge tiles, picture-and-words
+   splits, one row of best sellers, small headings
+   ===================================================================== */
+.hm-hero, .hm-duo, .hm-split { padding-block: 0; }
+
+/* Hero */
+.hm-hero {
+  position: relative; height: 100svh; min-height: 600px; max-height: 1100px; overflow: hidden;
+  background: radial-gradient(62% 60% at 50% 56%, #434c3d 0%, #2b3329 46%, #171a15 100%); color: var(--ivory);
+}
+.hm-hero-word { position: absolute; left: 0; right: 0; bottom: clamp(12px, 2.2vw, 32px); font-family: var(--display); font-size: 13vw; line-height: 0.8; letter-spacing: 0.03em; text-align: center; text-transform: uppercase; white-space: nowrap; color: #ebe7da; }
+.hm-hero-urn { position: absolute; left: 50%; bottom: calc(clamp(12px, 2.2vw, 32px) + 4.4vw); height: min(60svh, 44vw); translate: -50% 0; }
+.hm-hero-urn svg { display: block; width: auto; height: 100%; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.35)); }
+.hm-hero-copy { position: absolute; left: var(--pad); top: 42%; max-width: 250px; }
+.hm-hero-copy h1 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(28px, 2.7vw, 40px); line-height: 1.05; }
+.hm-hero-copy p { margin-top: 12px; font-size: 13px; line-height: 1.6; opacity: 0.78; }
+.hm-hero-links { position: absolute; right: var(--pad); top: 42%; display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
+.hm-hero-links a { padding-bottom: 3px; border-bottom: 1px solid currentColor; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; transition: opacity 0.3s var(--soft); }
+.hm-hero-links a:hover { opacity: 0.6; }
+.js .hm-hero-urn { scale: 1.05; translate: -50% 3%; transition: scale 2s var(--soft), translate 2s var(--soft); }
+.js .ready .hm-hero-urn { scale: 1; translate: -50% 0; }
+
+@media (min-width: 761px) {
+  .home .trust { padding-block: clamp(22px, 2.6vw, 34px); background: none; }
+}
+
+/* Two tiles, edge to edge */
+.hm-duo { display: grid; grid-template-columns: 1fr 1fr; }
+.hm-tile { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1 / 1.04; max-height: 96vh; overflow: hidden; background: #e6e2d6; color: var(--ink); }
+.hm-tile.dark { background: #1d1c18; color: var(--ivory); }
+.hm-tile .urn { width: auto; height: 46%; max-width: 62%; margin-bottom: 6%; transition: transform 1.2s var(--soft); }
+.hm-tile:hover .urn { transform: scale(1.04); }
+.hm-cap { position: absolute; left: 0; right: 0; bottom: clamp(22px, 3.2vw, 46px); display: flex; flex-direction: column; align-items: center; gap: 6px; padding-inline: 16px; text-align: center; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; }
+.hm-cap b { font-weight: 400; }
+.hm-cap i { font-style: normal; opacity: 0.6; }
+.hm-cap u { margin-top: 8px; padding-bottom: 3px; border-bottom: 1px solid currentColor; text-decoration: none; }
+
+/* A large panel beside pieces and a few words */
+.hm-split { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
+.hm-pane { display: grid; place-items: center; min-height: clamp(420px, 52vw, 860px); overflow: hidden; background: #dce0d5; }
+.hm-pane.warm { background: #d9dce0; }
+.hm-pane .urn { width: auto; height: 44%; max-width: 68%; transition: transform 1.2s var(--soft); }
+.hm-pane:hover .urn { transform: scale(1.04); }
+.hm-side { display: flex; flex-direction: column; justify-content: space-between; gap: 44px; padding: 10px var(--pad) clamp(28px, 4vw, 56px) 10px; }
+.hm-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 560px; }
+.hm-text { max-width: 400px; padding-left: clamp(10px, 2.4vw, 34px); }
+.hm-text p { margin-top: 12px; font-size: 14.5px; line-height: 1.65; color: var(--ink-2); }
+.hm-text .link { display: inline-block; margin-top: 18px; }
+.hm-text h2 { margin-top: 16px; font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 4.2vw, 62px); line-height: 1.02; letter-spacing: -0.01em; }
+.hm-text h2 em { display: block; }
+.hm-split.rev .hm-side { justify-content: center; padding: clamp(40px, 6vw, 90px) clamp(20px, 3vw, 44px) clamp(40px, 6vw, 90px) var(--pad); }
+.hm-split.rev .hm-text { padding-left: 0; }
+
+/* Best sellers */
+.hm-row { padding-block: clamp(44px, 5.4vw, 80px) clamp(56px, 7vw, 104px); }
+
+/* Quieter headings and sections on the homepage */
+.home .meaning { padding-block: clamp(84px, 11vw, 160px); background: #fff; border-top: 1px solid var(--line); }
+.home .head { margin-bottom: clamp(20px, 2.6vw, 34px); }
+.home .head h2, .home .faq h2 { margin-top: 0; font-family: var(--display); font-weight: 400; font-size: clamp(16px, 1.5vw, 20px); line-height: 1.3; letter-spacing: 0.1em; text-transform: uppercase; }
+.home .hm-plain { padding-block: clamp(56px, 7vw, 100px); }
+.home .three > div { padding-top: 22px; }
+.home .three h3 { margin-top: 26px; font-family: var(--display); font-size: 15px; line-height: 1.35; letter-spacing: 0.08em; text-transform: uppercase; }
+.home .three p { font-size: 14px; }
+.home .faq { padding-block: clamp(56px, 7vw, 100px); border-top: 1px solid var(--line); background: #fff; }
+
+@media (max-width: 860px) {
+  .hm-split { grid-template-columns: 1fr; }
+  .hm-pane { min-height: 0; aspect-ratio: 1 / 0.92; }
+  .hm-side { padding: 10px var(--pad) 44px; gap: 30px; }
+  .hm-pair { max-width: none; }
+  .hm-text { padding-left: 0; }
+  .hm-split.rev .hm-side { padding: 52px var(--pad) 44px; }
+}
+@media (max-width: 760px) {
+  .hm-hero { height: 94svh; min-height: 540px; }
+  .hm-hero-word { bottom: 18px; }
+  .hm-hero-copy { top: 92px; max-width: 240px; }
+  .hm-hero-links { top: auto; right: auto; left: var(--pad); bottom: calc(13vw + 44px); flex-direction: row; gap: 22px; }
+  .hm-hero-urn { bottom: calc(13vw + 96px); height: min(44svh, 78vw); }
+  .hm-duo { grid-template-columns: 1fr; }
+  .hm-tile { aspect-ratio: 1 / 0.96; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .hm-hero-urn { scale: 1; translate: -50% 0; }
+}
+
+/* =====================================================================
+   Version 13 — homepage, second pass after the Érra Atelier films:
+   places for film or photographs, slow "living" motion, a numbered row
+   of the four designs, a dark band with one picture set into it, the
+   name as a two-half panel, a fine progress line under sideways rows,
+   and a dark opening screen with captions in the corners
+   ===================================================================== */
+
+/* A film or photograph fills its panel and takes the place of the drawing */
+.hm-tile, .hm-pane { position: relative; }
+.hm-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hm-hero:has(.hm-media) .hm-hero-urn, .hm-hero:has(.hm-media)::before,
+.hm-tile:has(.hm-media) .urn, .hm-pane:has(.hm-media) .urn { display: none; }
+
+/* Slow light and a slight lift, so the still picture feels alive */
+.hm-hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(36% 40% at 50% 54%, rgba(140, 154, 124, 0.32), transparent 72%); animation: hmGlow 9s ease-in-out infinite alternate; }
+.hm-hero-urn svg, .hm-inset-art .urn { animation: hmFloat 8s ease-in-out infinite alternate; }
+@keyframes hmGlow { from { opacity: 0.3; transform: scale(0.94); } to { opacity: 1; transform: scale(1.1); } }
+@keyframes hmFloat { from { transform: translateY(0); } to { transform: translateY(-1.5%); } }
+
+/* The line under a sideways row */
+.rail-bar { position: relative; height: 1px; margin-top: 28px; background: var(--line); }
+.rail-bar[hidden] { display: none; }
+.rail-bar i { position: absolute; top: 0; height: 1px; background: var(--ink); }
+
+/* Best sellers sit straight under the hero and the promises */
+.hm-row { padding-block: clamp(30px, 3.6vw, 52px) clamp(56px, 7vw, 100px); }
+
+/* The four designs, numbered */
+.hm-designs { padding-block: 0 clamp(72px, 9vw, 130px); }
+.hm-designs .rail-head { align-items: baseline; }
+.hm-note { font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.home .strip { height: clamp(240px, 30vw, 470px); margin: 46px 0 0; }
+.home .strip .urn { height: 52%; }
+.home .strip .cap { opacity: 1; font-family: var(--display); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* Panel colours */
+.hm-pane.cool { background: #d9dce0; }
+.hm-sig { position: absolute; left: 0; right: 0; bottom: clamp(20px, 2.6vw, 36px); padding-inline: 16px; text-align: center; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-2); }
+
+/* Personalization: a dark band with one picture set into it */
+.hm-band { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: clamp(24px, 4vw, 70px); padding: clamp(56px, 7vw, 110px) var(--pad); overflow: hidden; background: #1f1e1a; color: var(--ivory); }
+.hm-band .label { color: rgba(238, 235, 225, 0.6); }
+.hm-band-text { max-width: 390px; }
+.hm-band-text h2 { margin-top: 16px; font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 4.2vw, 62px); line-height: 1.02; letter-spacing: -0.01em; }
+.hm-band-text h2 em { display: block; }
+.hm-band-text p { margin-top: 14px; font-size: 14.5px; line-height: 1.65; opacity: 0.78; }
+.hm-band-text .link { display: inline-block; margin-top: 20px; }
+.hm-inset { width: min(36vw, 480px); background: #ece8dc; color: var(--ink); }
+.hm-inset-art { display: grid; place-items: center; aspect-ratio: 1 / 1.02; overflow: hidden; }
+.hm-inset-art .urn { width: auto; height: 56%; }
+.hm-inset-thumbs { display: flex; justify-content: center; gap: 6px; padding: 0 16px 20px; }
+.hm-inset-thumbs button { display: grid; place-items: center; width: 46px; aspect-ratio: 1; padding: 0; border: 0; background: #f8f6ef; cursor: pointer; box-shadow: inset 0 0 0 1px transparent; transition: box-shadow 0.3s var(--soft), scale 0.25s var(--soft); }
+.hm-inset-thumbs button .urn { width: auto; height: 62%; }
+.hm-inset-thumbs button:hover { box-shadow: inset 0 0 0 1px rgba(25, 24, 20, 0.3); }
+.hm-inset-thumbs button:active { scale: 0.93; }
+.hm-inset-thumbs button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--ink); }
+.hm-band-cap { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; margin: 0; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.65; }
+
+/* The name: words on one half, a picture on the other */
+.home .hm-name .meaning { display: grid; place-items: center; padding: clamp(56px, 6vw, 104px) clamp(20px, 4vw, 64px); border-top: 0; background: var(--ivory); }
+.hm-name .meaning .inner { max-width: 560px; }
+.hm-name .meaning .word { font-size: clamp(46px, 5.6vw, 88px); }
+.hm-name .defs { margin-top: 34px; }
+.hm-name .defs div { padding: 22px clamp(10px, 1.6vw, 24px); }
+.hm-name .defs dt { font-size: 28px; }
+.hm-name .defs dd { font-size: 14px; }
+.hm-name .meaning .statement { margin-top: 34px; font-size: clamp(20px, 1.9vw, 27px); line-height: 1.25; }
+
+/* Opening screen: dark, with captions in the corners */
+.intro { background: #151813; color: var(--ivory); animation-delay: 2s; }
+.intro .intro-mark, .intro .intro-word { color: var(--ivory); }
+.intro-cap { position: absolute; margin: 0; font-size: 10px; line-height: 1.7; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0; animation: focusIn 0.9s var(--soft) 0.4s forwards; }
+.intro-cap.tl { top: 26px; left: var(--pad); text-align: left; }
+.intro-cap.tr { top: 26px; right: var(--pad); text-align: right; }
+.intro-cap.bc { left: 0; right: 0; bottom: 28px; text-align: center; }
+
+@media (max-width: 860px) {
+  .home .strip { display: grid; grid-template-columns: 1fr 1fr; gap: 58px 8px; height: auto; margin: 42px 0 0; padding-top: 0; overflow: visible; }
+  .home .strip a { flex: none; }
+  .home .strip .t { height: auto; aspect-ratio: 1 / 1.1; }
+  .home .strip .cap { display: block; }
+  .hm-band { grid-template-columns: 1fr; gap: 36px; padding-block: 56px; }
+  .hm-inset { width: 100%; }
+  .hm-band-cap { display: none; }
+  .hm-name .meaning .inner { max-width: 560px; }
+}
+@media (max-width: 760px) {
+  .hm-note { display: none; }
+  .hm-row { padding-top: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm-hero::before, .hm-hero-urn svg, .hm-inset-art .urn { animation: none; }
+}

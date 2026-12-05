@@ -399,112 +399,62 @@ function initHome() {
   const feature = PRODUCTS[0];
   heroUrn.innerHTML = urnSVG(feature.shape, feature.finish);
 
-  const spotlight = productById("teardrop-1-1");
-  $("#hero-card").innerHTML = `
-    <div class="thumb">${artSVG(spotlight)}</div>
-    <div class="text">
-      <span class="label">Combo · 1 + 1</span>
-      <h3>${spotlight.name}</h3>
-      <p>A 10-inch urn with a matching 3-inch keepsake.</p>
-    </div>`;
+  // The large panels. Each shows a drawing until there are photographs or films.
+  const art = (id) => artSVG(productById(id));
+  $("#tile-urn").insertAdjacentHTML("afterbegin", art("classic-urn"));
+  $("#tile-keepsake").insertAdjacentHTML("afterbegin", art("tasty-4"));
+  $("#pane-combo").innerHTML = art("monar-1-4");
+  $("#pane-name").insertAdjacentHTML("afterbegin", art("teardrop-1-1"));
 
-  const tiles = ["classic-urn", "monar-urn", "teardrop-urn", "tasty-keepsake", "monar-keepsake", "tasty-urn"].map(productById);
-  $$(".float-tile").forEach((el, i) => {
-    const p = tiles[i % tiles.length];
-    el.innerHTML = urnSVG(p.shape, p.finish);
+  $("#featured").innerHTML = BEST_SELLERS.map(productById).filter(Boolean).map(railCard).join("");
+  $("#pair-combo").innerHTML = ["classic-1-1", "teardrop-1-4"].map(productById).map(railCard).join("");
+
+  // The four designs, numbered.
+  $("#designs").innerHTML = DESIGNS.map((d, i) => {
+    const p = productById(`${d.id}-urn`);
+    return `<a href="product.html?id=${p.id}" style="--i:${i}" data-cursor>
+      <span class="n">${pad2(i + 1)}</span>
+      <span class="t" style="background:${d.tint}">${artSVG(p)}</span>
+      <span class="cap">${d.name}</span>
+    </a>`;
+  }).join("");
+
+  // Personalization band: the small pictures change the large one.
+  const inset = $("#inset-art");
+  const thumbs = $("#inset-thumbs");
+  thumbs.innerHTML = DESIGNS.map((d) => `<button type="button" data-design="${d.id}" aria-pressed="false" aria-label="${d.name}">${art(`${d.id}-urn`)}</button>`).join("");
+  const showDesign = (id) => {
+    inset.innerHTML = art(`${id}-urn`);
+    inset.href = `product.html?id=${id}-urn`;
+    $$("button", thumbs).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.design === id)));
+  };
+  thumbs.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (b) showDesign(b.dataset.design);
   });
+  showDesign(DESIGNS[0].id);
 
-  $("#featured").innerHTML = BEST_SELLERS.map(productById).filter(Boolean).map(cardHTML).join("");
-
-  initCategories();
-  initParallax();
   initCalculator();
 }
 
-// Category list: the image on the right changes with the hovered (or focused) item.
-function initCategories() {
-  const root = $("#acts");
-  const picks = { urn: "classic-urn", keepsake: "monar-keepsake", combo: "teardrop-1-4" };
-  const samples = CATEGORIES.map((c) => productById(picks[c.id]) || PRODUCTS.find((p) => p.category === c.id));
-  const edge = (cls, par, skew, p) =>
-    `<div class="acts-edge ${cls}" data-par="${par}" data-skew="${skew}" style="background:${p.tint}">${urnSVG(p.shape, p.finish)}</div>`;
-  root.innerHTML = `
-    ${edge("e1", -70, 4, productById("monar-urn"))}${edge("e2", 90, -5, productById("tasty-urn"))}${edge("e3", -120, -3, productById("teardrop-urn"))}
-    <div class="acts-list reveal">
-      <span class="label">Shop by type</span>
-      <div class="acts-items">
-        ${CATEGORIES.map((c, i) => `<a class="act${i ? "" : " on"}" href="shop.html?cat=${c.id}" data-i="${i}" data-cursor>${c.name}</a>`).join("")}
-      </div>
-      <p class="acts-note" id="acts-note">${CATEGORIES[0].note}</p>
-    </div>
-    <div class="acts-stage reveal">
-      ${samples.map((p, i) => `<div class="act-img${i ? "" : " on"}" style="background:${p.tint}">${artSVG(p)}</div>`).join("")}
-    </div>`;
-
-  const items = $$(".act", root);
-  const imgs = $$(".act-img", root);
-  let active = 0;
-  let timer;
-  const show = (i) => {
-    if (i === active) return;
-    items.forEach((el, k) => el.classList.toggle("on", k === i));
-    imgs.forEach((el, k) => {
-      el.classList.toggle("prev", k === active);
-      el.classList.toggle("on", k === i);
-    });
-    $("#acts-note").textContent = CATEGORIES[i].note;
-    active = i;
-    clearTimeout(timer);
-    timer = setTimeout(() => imgs.forEach((el) => el.classList.remove("prev")), 1000);
-  };
-  items.forEach((el) => {
-    el.addEventListener("mouseenter", () => show(Number(el.dataset.i)));
-    el.addEventListener("focus", () => show(Number(el.dataset.i)));
+/* A fine line under a sideways row shows how far along it you are.
+   It hides itself when the whole row already fits. */
+function initRails() {
+  $$(".rail-bar").forEach((bar) => {
+    const rail = bar.closest("section").querySelector(".rail");
+    const thumb = bar.firstElementChild;
+    const update = () => {
+      const fits = rail.scrollWidth <= rail.clientWidth + 2;
+      bar.hidden = fits;
+      if (fits) return;
+      thumb.style.width = `${(rail.clientWidth / rail.scrollWidth) * 100}%`;
+      thumb.style.left = `${(rail.scrollLeft / rail.scrollWidth) * 100}%`;
+    };
+    rail.addEventListener("scroll", update, { passive: true });
+    addEventListener("resize", update);
+    new MutationObserver(update).observe(rail, { childList: true });
+    update();
   });
-}
-
-// Scroll-driven drift: tiles move at their own speed and lean with scroll velocity,
-// easing toward the real scroll position so the motion feels weighted.
-function initParallax() {
-  const hero = $(".hero");
-  const tiles = $$("[data-par]").map((el) => ({
-    el,
-    section: el.closest("section"),
-    par: Number(el.dataset.par),
-    skew: Number(el.dataset.skew || 0),
-  }));
-  const place = (cur) => {
-    const lag = scrollY - cur;
-    hero.style.setProperty("--sy", Math.min(Math.max(cur, 0), hero.offsetHeight));
-    const lean = Math.max(-7, Math.min(7, lag * 0.05));
-    tiles.forEach((t) => {
-      const r = t.section.getBoundingClientRect();
-      if (r.bottom < -300 || r.top > innerHeight + 300) return;
-      const progress = (r.top + lag + r.height / 2 - innerHeight / 2) / innerHeight;
-      t.el.style.transform = `translate3d(0, ${(progress * t.par).toFixed(1)}px, 0) skewY(${(t.skew + lean).toFixed(2)}deg)`;
-    });
-  };
-  if (reducedMotion) {
-    tiles.forEach((t) => (t.el.style.transform = `skewY(${t.skew}deg)`));
-    return;
-  }
-  let cur = scrollY;
-  let running = false;
-  const tick = () => {
-    cur += (scrollY - cur) * 0.1;
-    if (Math.abs(scrollY - cur) < 0.2) cur = scrollY;
-    place(cur);
-    if (cur !== scrollY) requestAnimationFrame(tick);
-    else running = false;
-  };
-  const start = () => {
-    if (running) return;
-    running = true;
-    requestAnimationFrame(tick);
-  };
-  addEventListener("scroll", start, { passive: true });
-  addEventListener("resize", () => place(cur));
-  place(cur);
 }
 
 function initCalculator() {
@@ -957,10 +907,15 @@ function initIntro() {
   }
   document.body.insertAdjacentHTML(
     "beforeend",
-    `<div class="intro" aria-hidden="true"><div>${logoSVG("icon", "intro-mark")}${logoSVG("wordmark", "intro-word")}</div></div>`
+    `<div class="intro" aria-hidden="true">
+      <p class="intro-cap tl">Carried,<br>always</p>
+      <p class="intro-cap tr">Cremation urns<br>and keepsakes</p>
+      <div>${logoSVG("icon", "intro-mark")}${logoSVG("wordmark", "intro-word")}</div>
+      <p class="intro-cap bc">A lasting place of rest &nbsp;/&nbsp; Everbourne</p>
+    </div>`
   );
-  setTimeout(ready, 1500);
-  setTimeout(() => $(".intro")?.remove(), 2700);
+  setTimeout(ready, 1900);
+  setTimeout(() => $(".intro")?.remove(), 3100);
 }
 
 // Soft fade between pages.
@@ -1028,6 +983,7 @@ initBag();
 initSaved();
 initSearch();
 initPromises();
+initRails();
 initIntro();
 initTransitions();
 initCursor();

@@ -12,22 +12,28 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body data-hero>
+<body class="white home" data-hero>
 
 <main>
-  <!-- Hero -->
-  <section class="hero" aria-label="Introduction">
-    <div class="hero-word" aria-hidden="true">Everbourne</div>
-    <div class="hero-urn" id="hero-urn"></div>
-    <div class="hero-copy">
+  <!-- Hero: one full-width panel, the urn in the middle, the name across the bottom.
+       When you have a short film or a photograph, put the file in assets/ and add ONE of
+       these lines as the first line inside the section below (right after the line that
+       starts with "section class=hm-hero"). It fills the whole panel behind the words and
+       takes the place of the drawing:
+         <video class="hm-media" src="assets/hero.mp4" autoplay muted loop playsinline></video>
+         <img class="hm-media" src="assets/hero.jpg" alt="">
+       The same line works inside the large tiles and panels further down. -->
+  <section class="hm-hero" aria-label="Introduction">
+    <div class="hm-hero-word" aria-hidden="true">Everbourne</div>
+    <div class="hm-hero-urn" id="hero-urn"></div>
+    <div class="hm-hero-copy">
       <h1>Carried, always.</h1>
       <p>Cremation urns made with quiet care, for the people and companions who stay with us.</p>
-      <div class="actions">
-        <a class="btn light" href="shop.html">View the collection</a>
-        <a class="btn light ghost" href="#guide">Find the right size</a>
-      </div>
     </div>
-    <a class="hero-card" id="hero-card" href="product.html?id=teardrop-1-1"></a>
+    <div class="hm-hero-links">
+      <a href="shop.html">View the collection</a>
+      <a href="#guide">Find the right size</a>
+    </div>
   </section>
 
   <!-- Promises. Each line is a promise to customers: keep only the ones you offer. -->
@@ -42,15 +48,68 @@
     </div>
   </section>
 
-  <!-- Meaning of the name -->
-  <section class="meaning" id="name">
-    <div class="float-tile ft1" data-par="-110" data-skew="-5"></div>
-    <div class="float-tile ft2" data-par="70" data-skew="4"></div>
-    <div class="float-tile ft3" data-par="-170" data-skew="-3"></div>
-    <div class="float-tile ft4" data-par="120" data-skew="6"></div>
-    <div class="float-tile ft5" data-par="-50" data-skew="3"></div>
-    <div class="float-tile ft6" data-par="90" data-skew="-4"></div>
+  <!-- Best sellers: straight after the main picture -->
+  <section class="hm-row" id="collection">
+    <div class="wrap rail-head">
+      <h2>Best sellers</h2>
+      <a class="link" href="shop.html">See all</a>
+    </div>
+    <div class="rail" id="featured"></div>
+    <div class="wrap"><div class="rail-bar" aria-hidden="true"><i></i></div></div>
+  </section>
+
+  <!-- The four designs, numbered. The one under the pointer widens. -->
+  <section class="hm-designs" aria-label="The four designs">
     <div class="wrap">
+      <div class="rail-head">
+        <h2>Four designs</h2>
+        <span class="hm-note">Each as an urn, a keepsake or a set</span>
+      </div>
+      <div class="strip" id="designs"></div>
+    </div>
+  </section>
+
+  <!-- Two large tiles, edge to edge: urns and keepsakes -->
+  <section class="hm-duo" aria-label="Shop by type">
+    <a class="hm-tile" id="tile-urn" href="shop.html?cat=urn" data-cursor>
+      <span class="hm-cap"><b>Urns</b><i>Full size, 10 inches tall</i><u>Shop now</u></span>
+    </a>
+    <a class="hm-tile dark" id="tile-keepsake" href="shop.html?cat=keepsake" data-cursor>
+      <span class="hm-cap"><b>Keepsakes</b><i>3 inches tall, to keep close or share</i><u>Shop now</u></span>
+    </a>
+  </section>
+
+  <!-- Combos: a large panel beside two pieces and a few words -->
+  <section class="hm-split" aria-label="Combos">
+    <a class="hm-pane cool" id="pane-combo" href="shop.html?cat=combo" data-cursor aria-label="Shop combos"></a>
+    <div class="hm-side">
+      <div class="hm-pair" id="pair-combo"></div>
+      <div class="hm-text reveal">
+        <span class="label">Combos</span>
+        <p>An urn for home, with matching keepsakes so each person in the family can keep a part close. A set costs less than the same pieces bought one by one.</p>
+        <a class="link" href="shop.html?cat=combo">Shop combos</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Personalization: a dark band with one picture set into it. The small pictures change it. -->
+  <section class="hm-band" aria-label="Personalized memorials">
+    <div class="hm-band-text reveal">
+      <span class="label">Personalized memorials</span>
+      <h2>Engraved <em>in their name.</em></h2>
+      <p>Add a name, a date or a few words to an urn or keepsake, so it belongs to one person only.</p>
+      <a class="link" href="shop.html">Explore the collection</a>
+    </div>
+    <div class="hm-inset reveal">
+      <a class="hm-inset-art" id="inset-art" href="shop.html" data-cursor aria-label="Explore the collection"></a>
+      <div class="hm-inset-thumbs" id="inset-thumbs" role="group" aria-label="Choose a design"></div>
+    </div>
+    <p class="hm-band-cap" aria-hidden="true"><span>A name</span><span>A date</span><span>A few words</span></p>
+  </section>
+
+  <!-- Meaning of the name: the words on one half, a picture on the other -->
+  <section class="hm-split hm-name" id="name">
+    <div class="meaning">
       <div class="inner reveal">
         <span class="label">The meaning of our name</span>
         <p class="word">ever<i>·</i>bourne</p>
@@ -65,48 +124,12 @@
             <dd>A destination; the place a journey comes to rest. It also echoes <em>borne</em>: carried, held close.</dd>
           </div>
         </dl>
-        <p class="statement" data-split>Together: a lasting place of rest, for someone forever carried in the heart.</p>
+        <p class="statement">Together: a lasting place of rest, for someone forever carried in the heart.</p>
       </div>
     </div>
-  </section>
-
-  <!-- Featured collection -->
-  <section id="collection" style="padding-top:0">
-    <div class="wrap">
-      <div class="head reveal">
-        <div>
-          <span class="label">Made to be kept</span>
-          <h2 data-split>Best sellers</h2>
-        </div>
-        <div>
-          <p>Each urn is shaped to feel at home on a shelf, a mantel or a bedside table, without drawing attention to itself.</p>
-          <p style="margin-top:16px"><a class="link" href="shop.html">See all urns</a></p>
-        </div>
-      </div>
-      <div class="grid" id="featured"></div>
+    <div class="hm-pane" id="pane-name">
+      <span class="hm-sig">A lasting place of rest &nbsp;/&nbsp; Everbourne</span>
     </div>
-  </section>
-
-  <!-- Personalization banner -->
-  <section class="promo-wrap" aria-label="Personalized memorials">
-    <div class="wrap">
-      <div class="promo reveal">
-        <div class="promo-lead">
-          <span class="label">Personalized memorials</span>
-          <p class="promo-title">Engraved <em>in their name.</em></p>
-        </div>
-        <div class="promo-body">
-          <h2>Make it theirs.</h2>
-          <p>Add a name, a date or a few words to an urn or keepsake, so it belongs to one person only.</p>
-          <a class="btn" href="shop.html">Explore the collection <svg viewBox="0 0 20 10" aria-hidden="true"><path d="M0 5h18M14 1l4 4-4 4"/></svg></a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Categories: list on the left, image that changes with the hovered item -->
-  <section class="cats">
-    <div class="wrap acts" id="acts"></div>
   </section>
 
   <!-- Size guide -->
@@ -134,13 +157,10 @@
   </section>
 
   <!-- Details -->
-  <section>
+  <section class="hm-plain">
     <div class="wrap">
       <div class="head reveal">
-        <div>
-          <span class="label">What to expect</span>
-          <h2 data-split>Considered, start to finish</h2>
-        </div>
+        <h2>What to expect</h2>
       </div>
       <div class="three reveal">
         <div>
@@ -162,20 +182,11 @@
     </div>
   </section>
 
-  <!-- Ticker -->
-  <div class="ticker" aria-hidden="true">
-    <div class="track">
-      <span>Carried, always</span><span>A lasting place of rest</span><span>Held close</span><span>Everbourne</span>
-      <span>Carried, always</span><span>A lasting place of rest</span><span>Held close</span><span>Everbourne</span>
-    </div>
-  </div>
-
   <!-- FAQ -->
   <section class="faq" id="faq">
     <div class="wrap faq-grid">
       <div class="reveal">
-        <span class="label">Questions</span>
-        <h2 data-split>Things people ask us</h2>
+        <h2>Things people ask us</h2>
       </div>
       <div class="reveal">
         <details>
