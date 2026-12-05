@@ -1227,22 +1227,29 @@ function initIntro() {
   setTimeout(() => $(".intro")?.remove(), 3100);
 }
 
-/* Homepage opening (after the Casa Momo opening): a dark screen, the name appears
-   letter by letter in the middle, then its two halves travel to their corners
-   (EVER top left, BOURNE bottom right) while the film appears behind them.
-   After that the header, the line of words and the buttons come in. */
+/* Homepage opening (after the Casa Momo opening), the same on a phone and a computer:
+   1. a dark screen, and the name appears letter by letter in the middle;
+   2. its two halves slide a little apart;
+   3. the film opens between them through a rounded shape (a capsule) that grows from
+      the middle until it fills the screen, while EVER travels to the top left and
+      BOURNE to the bottom right;
+   4. the header, the line of words and the buttons come in. */
 function filmIntro(ready) {
   const hero = $("#film");
+  const win = $(".film-window", hero);
   const words = $$(".film-word", hero);
-  if (words.length < 2) {
+  if (words.length < 2 || !win) {
     setTimeout(ready, 60);
     return;
   }
   const body = document.body;
   const root = document.documentElement;
   const LETTER = 80; // pause between one letter and the next, in milliseconds
-  const HOLD = 520; // how long the whole name rests in the middle
-  const TRAVEL = 1500; // how long the two halves take to reach their corners
+  const REST = 350; // the whole name rests in the middle
+  const PART = 550; // the two halves slide apart
+  const HOLD = 600; // they rest apart
+  const TRAVEL = 1150; // the halves travel to their corners
+  const OPEN = 1450; // the shape grows from the middle to the full screen
 
   try { history.scrollRestoration = "manual"; } catch (e) {}
   scrollTo(0, 0);
@@ -1256,15 +1263,18 @@ function filmIntro(ready) {
   });
   body.classList.add("film-intro");
 
-  // Where each half stands while the name is whole, in the middle of the window
+  // Where each half stands while the name is whole, in the middle of the window.
+  // On a computer the name stands at its full size; on a phone it is made to fit.
+  let apart = 0;
   const place = () => {
     const box = hero.getBoundingClientRect();
     const [a, b] = words.map((w) => w.getBoundingClientRect());
     const whole = a.width + b.width;
-    const width = Math.min(box.width * (box.width <= 760 ? 0.8 : 0.48), 860);
-    const s = width / whole;
+    const s = Math.min(1, (box.width * (box.width <= 760 ? 0.8 : 0.82)) / whole);
+    const width = whole * s;
     const x = box.left + (box.width - width) / 2;
     const y = box.top + (Math.min(box.height, innerHeight) - a.height * s) / 2;
+    apart = Math.max(0, Math.min(box.width * 0.054, (box.width - width) / 2 - 10));
     const put = (w, r, left) => {
       w.style.setProperty("--tx", `${(left - r.left).toFixed(1)}px`);
       w.style.setProperty("--ty", `${(y - r.top).toFixed(1)}px`);
@@ -1272,6 +1282,16 @@ function filmIntro(ready) {
     };
     put(words[0], a, x);
     put(words[1], b, x + a.width * s);
+  };
+
+  // The shape the film shows through: closed at 0, the full screen at 1.
+  const shape = (p) => {
+    const box = hero.getBoundingClientRect();
+    const inset = 50 * (1 - p);
+    const half = (Math.min(box.width, box.height) * p) / 2; // round ends: a capsule
+    const ends = p < 0.85 ? 1 : 1 - Math.pow((p - 0.85) / 0.15, 2.7); // square off at the very end
+    win.style.setProperty("--m", `${inset.toFixed(3)}%`);
+    win.style.setProperty("--r", `${Math.max(0, half * ends).toFixed(2)}px`);
   };
 
   let readied = false;
@@ -1286,13 +1306,27 @@ function filmIntro(ready) {
     if (finished) return;
     finished = true;
     makeReady();
-    body.classList.remove("film-intro", "film-type", "film-go");
+    body.classList.remove("film-intro", "film-type", "film-part", "film-go");
     words.forEach((w, i) => {
       w.textContent = plain[i];
-      ["--tx", "--ty", "--sc"].forEach((v) => w.style.removeProperty(v));
+      ["--tx", "--ty", "--sc", "--px"].forEach((v) => w.style.removeProperty(v));
     });
+    ["--m", "--r", "--o"].forEach((v) => win.style.removeProperty(v));
     root.style.overflow = "";
     try { history.scrollRestoration = "auto"; } catch (e) {}
+  };
+  const open = () => {
+    const begin = performance.now();
+    const ease = (u) => (u < 0.5 ? 8 * u * u * u * u : 1 - Math.pow(-2 * u + 2, 4) / 2);
+    const step = (now) => {
+      if (finished) return;
+      const u = Math.min(1, (now - begin) / OPEN);
+      shape(ease(u));
+      win.style.setProperty("--o", (u * u * (3 - 2 * u)).toFixed(3));
+      if (u < 1) requestAnimationFrame(step);
+      else finish();
+    };
+    requestAnimationFrame(step);
   };
 
   let started = false;
@@ -1300,12 +1334,26 @@ function filmIntro(ready) {
     if (started || finished) return;
     started = true;
     place();
+    shape(0);
     void hero.offsetWidth;
     body.classList.add("film-type");
     const typed = count * LETTER + 620;
-    setTimeout(() => !finished && body.classList.add("film-go"), typed + HOLD);
-    setTimeout(makeReady, typed + HOLD + TRAVEL * 0.72);
-    setTimeout(finish, typed + HOLD + TRAVEL + 120);
+    const parted = typed + REST;
+    const go = parted + PART + HOLD;
+    setTimeout(() => {
+      if (finished) return;
+      body.classList.add("film-part");
+      words[0].style.setProperty("--px", `${-apart.toFixed(1)}px`);
+      words[1].style.setProperty("--px", `${apart.toFixed(1)}px`);
+    }, parted);
+    setTimeout(() => {
+      if (finished) return;
+      body.classList.add("film-go");
+      setTimeout(open, 80);
+    }, go);
+    setTimeout(makeReady, go + TRAVEL * 0.8);
+    // If the tab is in the background the drawing clock stops: never leave the page stuck.
+    setTimeout(finish, go + 80 + OPEN + 600);
   };
   // Wait for the display lettering, so the name is measured in its real shape
   const font = getComputedStyle(words[0]).fontFamily.split(",")[0].trim();
@@ -1315,8 +1363,7 @@ function filmIntro(ready) {
   } else {
     start();
   }
-  // Never leave the page stuck, whatever happens
-  setTimeout(finish, 9000);
+  setTimeout(finish, 11000);
 }
 
 // Soft fade between pages.

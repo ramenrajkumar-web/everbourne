@@ -1651,7 +1651,8 @@ body { font-size: 16.5px; line-height: 1.6; }
    BOURNE at the bottom right; one line of words and a small button sit at
    the bottom left; on a computer the menu sits small at the top right.
    The opening: a dark screen, the name appears letter by letter in the
-   middle, then the halves travel to their corners as the film appears.
+   middle, its halves slide apart, then the film opens between them through
+   a rounded shape while the halves travel to their corners.
    The steps are timed in filmIntro() in js/main.js.
    ===================================================================== */
 .hm-hero.film { --fw: clamp(64px, 12.4vw, 250px); --edge: clamp(24px, 4.8vh, 48px); }
@@ -1720,13 +1721,18 @@ body { font-size: 16.5px; line-height: 1.6; }
 .film-intro:not(.ready) .site-header { opacity: 0; }
 .film-done .site-header { animation: filmHeadIn 1s var(--soft) both; }
 
-/* The film waits in the dark, then appears as the name parts */
-.film-intro .film-window { opacity: 0; transform: scale(1.07); }
-.film-intro.film-go .film-window { opacity: 1; transform: none; transition: opacity 1.4s var(--soft), transform 1.5s var(--soft); }
+/* The film waits in the dark, then opens through a rounded shape that grows from the middle.
+   filmIntro() moves --m (how closed the shape is), --r (its round ends) and --o. */
+.film-intro .film-window { -webkit-clip-path: inset(var(--m, 50%) round var(--r, 0px)); clip-path: inset(var(--m, 50%) round var(--r, 0px)); opacity: var(--o, 0); will-change: clip-path, opacity; }
 
-/* The name: whole in the middle first, then each half to its corner */
-.js body.film-intro .film-word { opacity: 1; transition: none; transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--sc, 1)); will-change: transform; }
-.js body.film-intro.film-go .film-word { transform: none; transition: transform 1.5s cubic-bezier(0.76, 0, 0.2, 1); }
+/* The name: whole in the middle first, then the halves slide apart, then each to its corner */
+.js body.film-intro .film-word { opacity: 1; transition: none; transform: translate(calc(var(--tx, 0px) + var(--px, 0px)), var(--ty, 0px)) scale(var(--sc, 1)); will-change: transform; }
+.js body.film-intro.film-part .film-word { transition: transform 0.55s cubic-bezier(0.65, 0, 0.25, 1); }
+.js body.film-intro.film-go .film-word { transform: none; transition: transform 1.15s cubic-bezier(0.7, 0, 0.15, 1); }
+@media (max-width: 760px) {
+  /* On a phone the halves travel with the opening shape, not ahead of it */
+  .js body.film-intro.film-go .film-word { transition: transform 1.4s cubic-bezier(0.8, 0, 0.2, 1) 0.1s; }
+}
 .film-intro .film-word span { opacity: 0; }
 .film-intro.film-type .film-word span { animation: filmLetter 0.62s var(--soft) both; animation-delay: calc(var(--i) * 80ms); }
 @keyframes filmLetter { from { opacity: 0; filter: blur(8px); } to { opacity: 1; filter: none; } }
