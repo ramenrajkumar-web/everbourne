@@ -332,6 +332,17 @@ const PHOTOS = {
 };
 
 /* A photograph, placed inside the same frame as the drawings so it can stand in for one. */
+/* 3D models. A product listed here gets a 3D view as the second picture on its page:
+   it turns when dragged, and "Take apart" lifts the lid off.
+   file: the model, in the assets/models folder.
+   paint: the colour of the plain painted areas of the model (the model carries no picture).
+   parts: each part of the model and how far it moves when taken apart (metres, + is up).
+   height, lift, spread, shadow: sizes from the notes that came with the models.
+   To take the 3D view away, delete the product's line. */
+const MODELS = {
+  "classic-urn": { file: "assets/models/classic.glb", paint: "#c9d6e8", height: 0.27, lift: 0.035, spread: 0.17, shadow: 0.26, parts: [["Urn_Lid", 0.115], ["Urn_Body", 0], ["Urn_Felt", -0.03]] },
+};
+
 function photoSVG(p, ph) {
   const [l, t, r, b] = ph.box;
   const one = p.layout.length === 1;

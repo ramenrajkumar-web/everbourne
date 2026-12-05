@@ -2085,3 +2085,45 @@ svg.urn.photo { scale: 1.12; }
   /* The cards in the moving band already crop their picture: no more there */
   .ev-art svg.urn.photo { scale: 1.12; }
 }
+
+/* =====================================================================
+   Version 24 — The 3D view on a product page (js/viewer3d.js): one of
+   the pictures in the gallery. The piece stands on the same pale ground
+   as the other pictures, with a row of small buttons under it.
+   ===================================================================== */
+.pp-3d { position: relative; overflow: hidden; }
+.pp-3d canvas { position: absolute; inset: 0 0 58px 0; display: block; width: 100%; height: calc(100% - 58px); cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity 0.9s var(--soft); outline: none; }
+.pp-3d.ready canvas { opacity: 1; }
+.pp-3d canvas.drag { cursor: grabbing; }
+
+/* While it loads, and if it cannot load */
+.v3-wait { font-family: var(--sans); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.pp-3d::after { content: "Loading the 3D view"; position: absolute; left: 0; right: 0; top: 44%; text-align: center; font-family: var(--sans); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); pointer-events: none; transition: opacity 0.5s var(--soft); }
+.pp-3d:has(.v3-wait)::after { content: none; }
+.pp-3d.ready::after { opacity: 0; }
+.pp-3d.failed::after { content: "The 3D view could not be loaded"; opacity: 1; }
+.pp-3d.failed canvas, .pp-3d.failed .v3-bar, .pp-3d.failed .v3-hint { display: none; }
+
+/* "Drag to turn": shown until the piece has been touched */
+.v3-hint { position: absolute; left: 50%; top: 16px; translate: -50% 0; margin: 0; padding: 7px 14px 6px; border-radius: 999px; background: rgba(255, 253, 247, 0.82); font-family: var(--sans); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; color: var(--ink-2); pointer-events: none; opacity: 0; transition: opacity 0.6s var(--soft); }
+.pp-3d.ready .v3-hint { opacity: 1; }
+.pp-3d.used .v3-hint { opacity: 0; }
+
+/* The buttons under the piece */
+.v3-bar { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; align-items: center; gap: 2px; opacity: 0; transition: opacity 0.9s var(--soft); }
+.pp-3d.ready .v3-bar { opacity: 1; }
+.v3-bar button { padding: 10px 13px 9px; border: 1px solid transparent; border-radius: 999px; background: none; font-family: var(--sans); font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; color: var(--ink); cursor: pointer; transition: background 0.3s var(--soft), color 0.3s var(--soft), border-color 0.3s var(--soft); }
+.v3-bar button:hover { border-color: var(--line); }
+.v3-bar button.box { margin-left: 8px; border-color: rgba(25, 24, 20, 0.34); }
+.v3-bar button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.v3-bar button:focus-visible { outline: 2px solid var(--bronze); outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .pp-3d canvas { inset: 0 0 54px 0; height: calc(100% - 54px); }
+  .v3-bar { bottom: 12px; gap: 0; }
+  .v3-bar button { padding: 9px 10px 8px; font-size: 10px; letter-spacing: 0.13em; }
+  .v3-bar button.box { margin-left: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-3d canvas, .v3-bar, .v3-hint, .pp-3d::after { transition: none; }
+}

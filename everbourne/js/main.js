@@ -1091,6 +1091,10 @@ function initProduct() {
     ["reviews", "Reviews"],
   ];
   const CAPS = ["Illustration — product photo to come", "Urn and keepsake, to scale"];
+  // The 3D model of the piece on show, if it has one (MODELS in js/products.js)
+  const model3d = () => (typeof MODELS !== "undefined" && MODELS[p.id]) || null;
+  // The words under each picture, in order. A product with a photograph is not called an illustration.
+  const slideCaps = () => [typeof PHOTOS !== "undefined" && PHOTOS[p.id] ? esc(p.name) : CAPS[0], ...(model3d() ? ["In 3D: drag to turn"] : []), CAPS[1]];
   let tab = "description"; // stays open while you change design or size
   let words = ""; // the personalization typed so far; kept while you change design or size
 
@@ -1178,12 +1182,13 @@ function initProduct() {
       <div class="pp-gallery${rv}">
         <div class="pp-track" tabindex="0" aria-label="Pictures of the ${p.name}">
           <div class="pp-slide">${artSVG(p)}</div>
+          ${model3d() ? `<div class="pp-slide pp-3d"><p class="v3-wait">3D view</p></div>` : ""}
           <div class="pp-slide">${scaleSVG(p)}</div>
         </div>
         <div class="pp-gbar">
-          <span class="pp-cap" data-first="${typeof PHOTOS !== "undefined" && PHOTOS[p.id] ? esc(p.name) : CAPS[0]}">${typeof PHOTOS !== "undefined" && PHOTOS[p.id] ? esc(p.name) : CAPS[0]}</span>
+          <span class="pp-cap">${slideCaps()[0]}</span>
           <span class="pp-nav">
-            <span class="pp-count">01 / 02</span>
+            <span class="pp-count">01 / ${pad2(slideCaps().length)}</span>
             <button type="button" data-slide="-1" aria-label="Previous picture">Prev</button>
             <button type="button" data-slide="1" aria-label="Next picture">Next</button>
           </span>
@@ -1258,12 +1263,35 @@ function initProduct() {
   // Gallery: the counter and the caption follow the picture in view.
   const watchGallery = () => {
     const track = $(".pp-track", root);
+    const caps = slideCaps();
     track.addEventListener("scroll", () => {
-      const i = Math.min(CAPS.length - 1, Math.round(track.scrollLeft / track.clientWidth));
-      $(".pp-count", root).textContent = `${pad2(i + 1)} / ${pad2(CAPS.length)}`;
-      const cap = $(".pp-cap", root);
-      cap.textContent = i === 0 ? cap.dataset.first : CAPS[i]; // a product with a photograph is not called an illustration
+      const i = Math.min(caps.length - 1, Math.round(track.scrollLeft / track.clientWidth));
+      $(".pp-count", root).textContent = `${pad2(i + 1)} / ${pad2(caps.length)}`;
+      $(".pp-cap", root).textContent = caps[i];
     }, { passive: true });
+    watch3d(track);
+  };
+
+  // The 3D view: its code and its model are fetched only when its picture comes into view.
+  let viewer = null;
+  let viewerFor = 0;
+  const watch3d = (track) => {
+    if (viewer) viewer.dispose();
+    viewer = null;
+    const mine = ++viewerFor;
+    const slot = $(".pp-3d", root);
+    if (!slot) return;
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((x) => x.isIntersecting)) return;
+      io.disconnect();
+      import(new URL("js/viewer3d.js", document.baseURI).href)
+        .then((m) => {
+          if (mine !== viewerFor) return; // another product was opened meanwhile
+          viewer = slot.viewer = m.mountViewer(slot, { ...model3d(), label: p.name });
+        })
+        .catch(() => slot.classList.add("failed"));
+    }, { root: track, threshold: 0.05 });
+    io.observe(slot);
   };
 
   root.addEventListener("input", (e) => {
