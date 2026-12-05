@@ -791,7 +791,7 @@ function initMore() {
   ];
   grid.innerHTML = cards.map((c) => `<a class="pcard light" href="${c.href}" style="--tint:${c.tint}" data-cursor>
       ${c.art}
-      <img class="pc-photo" src="assets/who-${c.id}.jpg" alt="" loading="lazy" onload="this.classList.add('on')" onerror="this.remove()">
+      <img class="pc-photo" src="assets/who-${c.id}.jpg" alt="" loading="lazy" onload="this.classList.add('on');this.parentNode.classList.add('has-photo')" onerror="this.remove()">
       <span class="pc-cap"><b>${c.name}</b><small>${c.line}</small>${GO_ICON}</span>
     </a>`).join("");
 }
