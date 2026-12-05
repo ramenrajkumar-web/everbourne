@@ -584,25 +584,43 @@ function initHome() {
 
   // The large panels. Each shows a drawing until there are photographs or films.
   const art = (id) => artSVG(productById(id));
+  $("#tile-urn").insertAdjacentHTML("afterbegin", art("classic-urn"));
+  $("#tile-keepsake").insertAdjacentHTML("afterbegin", art("tasty-4"));
   $("#pane-combo").innerHTML = art("monar-1-4");
   $("#pane-name").insertAdjacentHTML("afterbegin", art("teardrop-1-1"));
 
   $("#featured").innerHTML = BEST_SELLERS.map(productById).filter(Boolean).map(railCard).join("");
   $("#pair-combo").innerHTML = ["classic-1-1", "teardrop-1-4"].map(productById).map(railCard).join("");
 
-  // The four designs as tall picture cards. A photograph named card-<design>.jpg in the
-  // assets folder covers the drawing by itself.
+  // The four designs, numbered.
+  $("#designs").innerHTML = DESIGNS.map((d, i) => {
+    const p = productById(`${d.id}-urn`);
+    return `<a href="product.html?id=${p.id}" style="--i:${i}" data-cursor>
+      <span class="n">${pad2(i + 1)}</span>
+      <span class="t" style="background:${d.tint}">${artSVG(p)}</span>
+      <span class="cap">${d.name}</span>
+    </a>`;
+  }).join("");
+
+  // Tall picture cards: the five ways each design is sold, each drawn in a different design.
+  // A photograph named card-<way>.jpg in the assets folder covers the drawing by itself.
   const ev = eventNow();
   const tag = ev && ev.tag ? ` <i>| ${esc(ev.tag)}</i>` : "";
   document.body.classList.toggle("event-on", !!ev);
-  $("#designs").innerHTML = DESIGNS.map((d) => {
-    const p = productById(`${d.id}-urn`);
-    return `<a class="pcard" href="product.html?id=${p.id}" style="--tint:${d.tint}" data-cursor>
-      ${artSVG(p)}
-      <img class="pc-photo" src="assets/card-${d.id}.jpg" alt="" loading="lazy" onload="this.classList.add('on')" onerror="this.remove()">
-      <span class="pc-cap"><b>${d.name}${tag}</b>${GO_ICON}</span>
-    </a>`;
-  }).join("");
+  const ways = $("#ways");
+  if (ways) {
+    ways.innerHTML = FORMATS.map((f, i) => {
+      const d = DESIGNS[i % DESIGNS.length];
+      const p = productById(`${d.id}-${f.id}`);
+      const picture = f.id === "keepsake" ? urnSVG(d.shape, d.finish) : artSVG(p);
+      const name = f.category === "combo" ? f.sub : f.label;
+      return `<a class="pcard${f.id === "keepsake" ? " small" : ""}" href="shop.html?cat=${f.category}" style="--tint:${d.tint}" data-cursor>
+        ${picture}
+        <img class="pc-photo" src="assets/card-${f.id}.jpg" alt="" loading="lazy" onload="this.classList.add('on')" onerror="this.remove()">
+        <span class="pc-cap"><b>${name}${tag}</b><small>${f.category === "combo" ? "A set" : f.sub}</small>${GO_ICON}</span>
+      </a>`;
+    }).join("");
+  }
 
   // The moving band: the event when one is running, the normal words otherwise.
   const band = $("#event");
