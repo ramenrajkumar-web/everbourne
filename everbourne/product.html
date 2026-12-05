@@ -11,25 +11,51 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body class="white">
+<body class="white product-page">
 
 <main>
   <div class="wrap">
     <p class="label crumbs"><a href="shop.html">Collection</a> &nbsp;/&nbsp; <span id="crumb"></span></p>
-    <div class="pdp" id="pdp"></div>
+    <!-- The product itself: filled in by initProduct() in js/main.js -->
+    <div class="pp" id="pdp"></div>
   </div>
-  <section class="related" id="related-section">
+
+  <!-- You may also love: a row that scrolls sideways -->
+  <section class="rail-sec" id="related-section">
+    <div class="wrap rail-head">
+      <span class="label">More from the collection</span>
+      <h2>You may also love</h2>
+    </div>
+    <div class="rail" id="related"></div>
+  </section>
+
+  <!-- Useful links -->
+  <section class="useful">
     <div class="wrap">
-      <div class="head">
-        <div>
-          <span class="label">More from the collection</span>
-          <h2 data-split>You may also consider</h2>
-        </div>
+      <h2>Useful links</h2>
+      <div class="useful-links" id="useful"></div>
+    </div>
+  </section>
+
+  <!-- Two promises. Keep only the ones you offer. -->
+  <section class="pp-promises" aria-label="Our promises">
+    <div class="wrap">
+      <div>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 7h11v9h-11zM13.500 10h4l3 3v3h-7z"/><circle cx="7" cy="17.500" r="1.700"/><circle cx="17" cy="17.500" r="1.700"/></svg>
+        <b>Free tracked shipping</b>
+        <span>On every order, across the USA</span>
       </div>
-      <div class="grid three-up" id="related"></div>
+      <div>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.500"/><path d="M8.500 12.300l2.500 2.500 4.700-5.300"/></svg>
+        <b>Replaced free</b>
+        <span>If your order arrives damaged</span>
+      </div>
     </div>
   </section>
 </main>
+
+<!-- Phone only: appears once the main button has scrolled out of view -->
+<div class="pp-sticky" id="pp-sticky" aria-hidden="true"></div>
 
 <script src="js/logo.js"></script>
 <script src="js/products.js"></script>
