@@ -70,6 +70,52 @@
     </div>
   </section>
 
+  <!-- A few words and buttons beside a picture. Under the picture: one piece from the
+       best sellers, and one customer's line (taken from the reviews in js/products.js).
+       The picture is a drawing until there is a photograph: put one named open.jpg in
+       the assets folder and it shows by itself (a wide picture, about 1600 x 1000).
+       Every promise in these words (free personalization, free tracked shipping, a free
+       replacement if damaged) is one the site already makes elsewhere: keep them the same. -->
+  <section class="hm-open" id="open" aria-label="Urns and keepsakes for people and pets">
+    <div class="op-text reveal">
+      <span class="label">Memorials for people and pets</span>
+      <h2>Urns and keepsakes, <em>chosen for who they were.</em></h2>
+      <p>Full-size urns and small keepsakes for someone you love, or for a pet who was family. Each can carry a name, a date or a few words at no extra cost, and every order ships free with tracking.</p>
+      <div class="op-go">
+        <a class="btn" href="shop.html?cat=urn">For a loved one</a>
+        <a class="btn ghost" href="shop.html?c=pet-urns">For a pet</a>
+        <a class="link" href="#guide">Find the right size</a>
+      </div>
+      <details class="op-ship">
+        <summary>
+          <svg class="truck" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 7h11v9h-11zM13.500 10h4l3 3v3h-7z"/><circle cx="7" cy="17.500" r="1.700"/><circle cx="17" cy="17.500" r="1.700"/></svg>
+          <span><b>Free tracked shipping across the USA</b><small>Delivery times are shown before you pay.</small></span>
+          <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg>
+        </summary>
+        <p>If your order arrives damaged, we replace it free. You can read more in our <a href="policies.html#shipping">shipping policy</a>.</p>
+      </details>
+    </div>
+    <div class="op-side reveal">
+      <a class="op-pane" id="op-pane" href="shop.html" data-cursor aria-label="See the collection"></a>
+      <div class="op-bar" id="op-bar">
+        <a class="op-chip" id="op-chip" href="shop.html"></a>
+        <p class="op-said" id="op-said" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Who are you remembering? Four cards, each opening one part of the shop.
+       Each card shows a drawing until there is a photograph. To use a photograph, put it
+       in the assets folder with one of these names; it then shows by itself:
+       who-loved.jpg, who-pet.jpg, who-share.jpg, who-name.jpg  (square pictures, about 900 x 900) -->
+  <section class="hm-who" id="who" aria-label="Who are you remembering?">
+    <div class="who-head reveal">
+      <h2>Who are you remembering?</h2>
+      <p>Begin with the person, and we will show you what suits.</p>
+    </div>
+    <div class="who-grid" id="who-grid"></div>
+  </section>
+
   <!-- Best sellers: straight after the main picture -->
   <section class="hm-row" id="collection">
     <div class="wrap rail-head">
@@ -141,6 +187,24 @@
         <p>An urn for home, with matching keepsakes so each person in the family can keep a part close. A set costs less than the same pieces bought one by one.</p>
         <a class="link" href="shop.html?cat=combo">Shop combos</a>
       </div>
+    </div>
+  </section>
+
+  <!-- How personalization works: a picture beside two short steps.
+       The name on the drawing is only an example. The steps describe what the product
+       page and the bag really do: change them here if that ever changes. -->
+  <section class="hm-story" id="their-name" aria-label="How personalization works">
+    <div class="st-pane reveal" id="st-pane"></div>
+    <div class="st-text reveal">
+      <span class="label">Personalization, always free</span>
+      <h2>A few words <em>that are theirs alone.</em></h2>
+      <p>Every urn and keepsake can carry a name, a date or a short line such as &ldquo;Forever with us.&rdquo; It costs nothing extra.</p>
+      <ol class="st-steps">
+        <li><b>Write the words</b><span>Open the piece you like and type the words into the Personalization box before you add it to your bag.</span></li>
+        <li><b>Read them once more</b><span>Your words are shown beside the piece in your bag, so you can check every letter and date before you pay.</span></li>
+      </ol>
+      <p class="st-fine">Would you rather keep it plain? Leave the box empty.</p>
+      <a class="btn" href="shop.html">Choose a piece</a>
     </div>
   </section>
 
