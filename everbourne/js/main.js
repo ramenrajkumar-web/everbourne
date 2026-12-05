@@ -1052,6 +1052,12 @@ function initIntro() {
     seen = true;
   }
   const ready = () => document.body.classList.add("ready");
+  // Homepage: the film opens the page. Shown on a first visit and when the page is reloaded.
+  const nav = performance.getEntriesByType("navigation")[0];
+  if ($("#film") && !reducedMotion && (!seen || (nav && nav.type === "reload"))) {
+    filmIntro(ready);
+    return;
+  }
   if (seen || reducedMotion) {
     setTimeout(ready, 60);
     return;
@@ -1067,6 +1073,68 @@ function initIntro() {
   );
   setTimeout(ready, 1900);
   setTimeout(() => $(".intro")?.remove(), 3100);
+}
+
+/* Homepage opening (after the JSW Motors loader): a white page with the film in a
+   small window in the middle and a caption either side. Then the window grows to
+   fill the screen, uncovering the words, and the header and buttons come in. */
+function filmIntro(ready) {
+  const hero = $("#film");
+  const body = document.body;
+  const root = document.documentElement;
+  const HOLD = 1900; // how long the small window stays, in milliseconds
+  const GROW = 1150; // how long it takes to fill the screen
+  const CORNER = 12; // rounded corners of the small window, in pixels
+  const s0 = innerWidth <= 760 ? 0.36 : 0.17; // size of the small window (1 = full screen)
+  const set = (s, corner) => {
+    hero.style.setProperty("--s", s.toFixed(4));
+    hero.style.setProperty("--rad", `${(corner / s).toFixed(2)}px`);
+  };
+  try { history.scrollRestoration = "manual"; } catch (e) {}
+  scrollTo(0, 0);
+  root.style.overflow = "hidden";
+  body.classList.add("film-intro");
+  hero.insertAdjacentHTML(
+    "afterbegin",
+    `<p class="film-cap l" aria-hidden="true">Cremation urns and keepsakes</p><p class="film-cap r" aria-hidden="true">Carried, always</p>`
+  );
+  set(s0, CORNER);
+
+  let readied = false;
+  let finished = false;
+  const makeReady = () => {
+    if (readied) return;
+    readied = true;
+    body.classList.add("film-done");
+    ready();
+  };
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    makeReady();
+    body.classList.remove("film-intro");
+    hero.style.removeProperty("--s");
+    hero.style.removeProperty("--rad");
+    $$(".film-cap", hero).forEach((c) => c.remove());
+    root.style.overflow = "";
+    try { history.scrollRestoration = "auto"; } catch (e) {}
+  };
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  setTimeout(() => {
+    const start = performance.now();
+    const step = (now) => {
+      if (finished) return;
+      const t = Math.min(1, (now - start) / GROW);
+      const e = ease(t);
+      set(s0 + (1 - s0) * e, CORNER * (1 - e));
+      if (t > 0.78) makeReady();
+      if (t < 1) requestAnimationFrame(step);
+      else finish();
+    };
+    requestAnimationFrame(step);
+  }, HOLD);
+  // If the tab is in the background the drawing clock stops: never leave the page stuck.
+  setTimeout(finish, HOLD + GROW + 2500);
 }
 
 // Soft fade between pages.
