@@ -381,15 +381,15 @@ function initPromises() {
 
 /* ---------- Product card ---------- */
 function cardHTML(p, i = 0) {
-  return `<a class="card reveal" href="product.html?id=${p.id}">
-    <span class="no">${pad2(i + 1)}</span>
-    <div class="tile" data-cursor style="background:${p.tint}">
+  const link = `product.html?id=${p.id}`;
+  return `<div class="card reveal">
+    <a class="tile" href="${link}" data-cursor style="--tint:${p.tint}" tabindex="-1" aria-hidden="true">
       <span class="tag">${p.formatLabel}</span>
       ${artSVG(p)}
-    </div>
-    <div class="meta"><h3>${p.name}</h3><span>${money(p.price)}</span></div>
-    <p class="sub">${p.sub}</p>
-  </a>`;
+    </a>
+    <button class="card-heart" data-save="${p.id}" aria-pressed="false" aria-label="Save ${p.name}">${ICON.heart}<span class="vh">Save</span></button>
+    <a class="meta" href="${link}"><h3>${p.name}</h3><span>${money(p.price)}</span><small class="sub">${p.sub}</small></a>
+  </div>`;
 }
 
 /* ---------- Home ---------- */
@@ -540,24 +540,15 @@ function initShop() {
   if (!["all", "saved", "collection"].includes(active) && !CATEGORIES.some((c) => c.id === active)) active = "all";
   if (active !== "combo" || !FORMATS.some((f) => f.id === type)) type = null;
 
+  const title = $("#lp-title");
   if (col) {
     document.title = `${col.title} — Everbourne`;
-    $(".lp-meta .label").textContent = col.group ? `${col.menu} · ${col.group}` : "The collection";
-    $(".lp-intro").textContent = col.title;
-    $("#strip").parentElement.hidden = true;
-    $(".lp-head").classList.add("is-collection");
+    title.textContent = col.title;
+    $(".lp-intro").textContent = col.group ? `${col.menu} · ${col.group}` : "";
   }
 
-  // The strip shows the four designs, full-size and keepsake.
-  $("#strip").innerHTML = PRODUCTS.filter((p) => p.category !== "combo").map(
-    (p, i) => `<a href="product.html?id=${p.id}" style="--i:${i}" data-cursor>
-      <span class="n">${pad2(i + 1)}</span>
-      <span class="t" style="background:${p.tint}">${artSVG(p)}</span>
-      <span class="cap">${p.name} — ${money(p.price)}</span>
-    </a>`
-  ).join("");
-
   const draw = () => {
+    if (!col) title.textContent = { all: "The collection", saved: "Saved" }[active] || categoryName(active);
     const tabs = [{ id: "all", name: "All" }, ...CATEGORIES];
     if (active === "saved" || saved.length) tabs.push({ id: "saved", name: "Saved" });
     filters.innerHTML = tabs
@@ -570,6 +561,7 @@ function initShop() {
       if (!own.length && !$(".soon")) grid.insertAdjacentHTML("beforebegin", soon);
       grid.innerHTML = (own.length ? own : PRODUCTS).map(cardHTML).join("");
       $("#count").textContent = own.length ? `${pad2(own.length)} pieces` : "Coming soon";
+      renderSaved();
       observeReveals();
       return;
     }
@@ -582,8 +574,13 @@ function initShop() {
       : `<p class="empty">${active === "saved" ? "Nothing saved yet. Open any urn and choose Save to keep it here." : "Nothing here yet."}</p>`;
     const noun = { all: "pieces", combo: "combos", keepsake: "keepsakes", saved: "saved" }[active] || "urns";
     $("#count").textContent = `${pad2(list.length)} ${noun}`;
+    renderSaved();
     observeReveals();
   };
+  // On the Saved view, taking the heart off a piece removes it from the page.
+  grid.addEventListener("click", (e) => {
+    if (active === "saved" && e.target.closest("[data-save]")) setTimeout(draw);
+  });
   filters.addEventListener("click", (e) => {
     const btn = e.target.closest(".chip");
     if (!btn) return;
@@ -636,15 +633,11 @@ const PP_ICON = {
 /* A card in the "You may also love" row. */
 function railCard(p) {
   return `<div class="rail-card">
-    <a class="rail-tile" href="product.html?id=${p.id}" style="background:${p.tint}" data-cursor>
-      <span class="tag">${p.formatLabel}</span>
-      ${artSVG(p)}
-    </a>
+    <a class="rail-tile" href="product.html?id=${p.id}" data-cursor tabindex="-1" aria-hidden="true">${artSVG(p)}</a>
     <button class="rail-heart" data-save="${p.id}" aria-pressed="false" aria-label="Save ${p.name}">${ICON.heart}<span class="vh">Save</span></button>
     <a class="rail-meta" href="product.html?id=${p.id}">
       <h3>${p.name}</h3>
-      <p><b>${money(p.price)}</b>${separatePrice(p) > p.price ? `<s>${money(separatePrice(p))}</s>` : ""}</p>
-      <span>${p.sub}</span>
+      <p><b>${money(p.price)}</b>${separatePrice(p) > p.price ? `<s>${money(separatePrice(p))}</s>` : ""}<span>${p.sub}</span></p>
     </a>
   </div>`;
 }
@@ -676,11 +669,21 @@ function initProduct() {
     return [];
   };
 
+  const TABS = [
+    ["description", "Description"],
+    ["details", "Details"],
+    ["shipping", "Shipping"],
+    ["personal", "Personalization"],
+    ["reviews", "Reviews"],
+  ];
+  const CAPS = ["Illustration — product photo to come", "Urn and keepsake, to scale"];
+  let tab = "description"; // stays open while you change design or size
+
   const drawBuy = () => {
     const c = chosen();
     const btn = $(".pp-add", root);
     btn.dataset.add = c.id;
-    btn.textContent = extra ? `Add the set · ${money(c.price)}` : p.category === "combo" ? `Add to bag · ${money(p.price)}` : `Add ${noun()} only · ${money(p.price)}`;
+    btn.innerHTML = `<span>${extra ? "Add the set" : "Add to bag"}</span><span>${money(c.price)}</span>`;
     const saving = extra ? p.price + extra.price - c.price : 0;
     $(".pp-add-note", root).textContent = extra
       ? `Together they are priced as the ${c.formatLabel} set: ${money(c.price)}${saving > 0 ? `, ${money(saving)} less than buying them one by one` : ""}.`
@@ -690,9 +693,14 @@ function initProduct() {
       row.classList.toggle("on", on);
       const b = $("button", row);
       b.setAttribute("aria-pressed", String(on));
-      b.innerHTML = on ? `${PP_ICON.check}<span>Added</span>` : `${PP_ICON.plus}<span>Add item</span>`;
+      b.innerHTML = on ? `${PP_ICON.check}<span>Added</span>` : `${PP_ICON.plus}<span>Add</span>`;
     });
     sticky.innerHTML = `<div><b>${c.name}</b><span>${money(c.price)}</span></div><button class="btn" data-add="${c.id}">Add to bag</button>`;
+  };
+
+  const drawTab = () => {
+    $$(".pp-tabs button", root).forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+    $$(".pp-panel", root).forEach((el) => (el.hidden = el.dataset.panel !== tab));
   };
 
   const draw = () => {
@@ -705,28 +713,27 @@ function initProduct() {
     const was = separatePrice(p);
     const pieces = setPieces();
 
-    const swatches = DESIGNS.map((d) => {
-      const f = FINISHES[d.finish];
-      return `<a class="swatch" href="product.html?id=${d.id}-${p.format}" data-go="${d.id}-${p.format}" title="${d.name}" aria-label="${d.name}"${d.id === p.design ? ' aria-current="true"' : ""}
-        style="background:linear-gradient(135deg, ${f.l} 8%, ${f.m} 46%, ${f.d} 96%)"></a>`;
+    // Design: a small picture of each one, in the size you are looking at.
+    const designs = DESIGNS.map((d) => {
+      const x = productById(`${d.id}-${p.format}`);
+      return `<a class="pp-design" href="product.html?id=${x.id}" data-go="${x.id}" title="${d.name}" aria-label="${d.name}"${d.id === p.design ? ' aria-current="true"' : ""}>${artSVG(x)}</a>`;
     }).join("");
 
+    // Size: plain words; the one chosen is underlined.
     const sizes = FORMATS.map((f) => {
       const x = productById(`${p.design}-${f.id}`);
-      return `<a class="size" href="product.html?id=${x.id}" data-go="${x.id}"${f.id === p.format ? ' aria-current="true"' : ""}>
-        <b>${f.label}</b><span>${f.sub}</span>
-      </a>`;
+      return `<a class="pp-size" href="product.html?id=${x.id}" data-go="${x.id}" title="${f.sub}"${f.id === p.format ? ' aria-current="true"' : ""}>${f.label}</a>`;
     }).join("");
 
     const setHTML = pieces.length
-      ? `<div class="pp-set">
-          <h2><span>Complete the set</span></h2>
-          <p class="pp-set-note">Add the matching ${p.format === "urn" ? "keepsakes" : "urn"} and pay the set price.</p>
+      ? `<div class="pp-opt pp-set">
+          <div class="pp-opt-head"><span>Complete the set</span><b>Pay the set price</b></div>
+          <div class="pp-set-list">
           ${pieces.map((x) => {
             const combo = productById(`${p.design}-${x.makes}`);
             const save = p.price + x.price - combo.price;
             return `<div class="set-row" data-piece="${x.id}">
-              <a class="thumb" href="product.html?id=${x.id}" data-go="${x.id}" style="background:${x.tint}" aria-label="${x.name}">${artSVG(x)}</a>
+              <a class="thumb" href="product.html?id=${x.id}" data-go="${x.id}" aria-label="${x.name}">${artSVG(x)}</a>
               <div>
                 <h3>${x.name}</h3>
                 <p><b>+${money(combo.price - p.price)}</b><s>${money(x.price)}</s>${save > 0 ? `<em>Save ${money(save)}</em>` : ""}</p>
@@ -734,84 +741,71 @@ function initProduct() {
               <button type="button" aria-pressed="false"></button>
             </div>`;
           }).join("")}
+          </div>
         </div>`
       : "";
 
+    const panels = {
+      description: `<p>${p.blurb}</p>`,
+      details: `<dl class="specs">${p.specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`,
+      shipping: `<p>Free tracked shipping on every order, delivered across the USA. Delivery times are shown at checkout before you pay.</p>
+        <p>If your order arrives damaged, we replace it free. For more, see our <a href="policies.html#shipping">shipping policy</a> and <a href="policies.html#refunds">refund policy</a>.</p>`,
+      personal: `<p>Personalization is included at no extra cost: a name, a date or a few words, so it belongs to one person only.</p>`,
+      reviews: `<p>No reviews yet. Reviews from customers will appear here once orders have been delivered.</p>`,
+    };
+
     root.innerHTML = `
+      <div class="pp-gallery${rv}">
+        <div class="pp-track" tabindex="0" aria-label="Pictures of the ${p.name}">
+          <div class="pp-slide">${artSVG(p)}</div>
+          <div class="pp-slide">${scaleSVG(p)}</div>
+        </div>
+        <div class="pp-gbar">
+          <span class="pp-cap">${CAPS[0]}</span>
+          <span class="pp-nav">
+            <span class="pp-count">01 / 02</span>
+            <button type="button" data-slide="-1" aria-label="Previous picture">Prev</button>
+            <button type="button" data-slide="1" aria-label="Next picture">Next</button>
+          </span>
+        </div>
+      </div>
+
       <div class="pp-head${rv}">
-        <span class="label">${categoryName(p.category)}</span>
         <h1>${p.name}</h1>
+        <p class="pp-price">
+          <b>${money(p.price)}</b>
+          ${was > p.price ? `<s>${money(was)}</s><em>Save ${money(was - p.price)} as a set</em>` : ""}
+        </p>
         <p class="pp-sub">${p.sub}</p>
       </div>
 
-      <div class="pp-gallery${rv}">
-        <div class="pp-track" tabindex="0" aria-label="Pictures of the ${p.name}">
-          <div class="pp-slide" style="background:${p.tint}">${artSVG(p)}<span class="label cap">Illustration — product photo to come</span></div>
-          <div class="pp-slide" style="background:${p.tint}">${scaleSVG(p)}<span class="label cap">Urn and keepsake, to scale</span></div>
-        </div>
-        <button class="pp-heart" data-save="${p.id}" aria-pressed="false" aria-label="Save ${p.name}">${ICON.heart}<span class="vh">Save</span></button>
-        <div class="pp-nav">
-          <button type="button" data-slide="-1" aria-label="Previous picture">${ICON.arrow}</button>
-          <button type="button" data-slide="1" aria-label="Next picture">${ICON.arrow}</button>
-        </div>
-        <div class="pp-dots" aria-hidden="true"><i class="on"></i><i></i></div>
-      </div>
-
       <div class="pp-body${rv}">
-        <div class="pp-price">
-          <b>${money(p.price)}</b>
-          ${was > p.price ? `<s>${money(was)}</s><em>Save ${money(was - p.price)} as a set</em>` : ""}
-        </div>
-
-        <div class="pp-perks">
-          <a href="#acc-personal" data-acc="acc-personal">${PP_ICON.pencil}<span><b>Personalized free</b> A name, a date or a few words</span>${ICON.chevron}</a>
-          <a href="#acc-shipping" data-acc="acc-shipping">${PP_ICON.truck}<span><b>Free tracked shipping</b> Delivered across the USA</span>${ICON.chevron}</a>
+        <div class="pp-opt">
+          <div class="pp-opt-head"><span>Design</span><b>${design.name}</b></div>
+          <div class="pp-designs">${designs}</div>
         </div>
 
         <div class="pp-opt">
-          <div class="pp-opt-head"><span>Design: <b>${design.name}</b></span></div>
-          <div class="swatches">${swatches}</div>
-        </div>
-
-        <div class="pp-opt">
-          <div class="pp-opt-head"><span>Size: <b>${format.label}</b></span><a href="index.html#guide">Size guide</a></div>
-          <div class="sizes">${sizes}</div>
+          <div class="pp-opt-head"><span>Size</span><b>${format.sub}</b><a href="index.html#guide">Size guide</a></div>
+          <div class="pp-sizes">${sizes}</div>
         </div>
 
         ${setHTML}
 
-        <button class="btn pp-add" data-add="${p.id}"></button>
-        <p class="pp-add-note" aria-live="polite"></p>
-
-        <div class="pp-acc">
-          <details id="acc-shipping" open>
-            <summary>Shipping &amp; returns${ICON.chevron}</summary>
-            <div>
-              <p>Free tracked shipping on every order, delivered across the USA. Delivery times are shown at checkout before you pay.</p>
-              <p><b>If your order arrives damaged, we replace it free.</b></p>
-              <p>For more, see our <a href="policies.html#shipping">shipping policy</a> and <a href="policies.html#refunds">refund policy</a>.</p>
-            </div>
-          </details>
-          <details id="acc-details">
-            <summary>Details${ICON.chevron}</summary>
-            <div><dl class="specs">${p.specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div>
-          </details>
-          <details id="acc-description">
-            <summary>Description${ICON.chevron}</summary>
-            <div><p>${p.blurb}</p></div>
-          </details>
-          <details id="acc-personal">
-            <summary>Personalization${ICON.chevron}</summary>
-            <div><p>Personalization is included at no extra cost: a name, a date or a few words, so it belongs to one person only.</p></div>
-          </details>
-          <details id="acc-reviews">
-            <summary>Reviews${ICON.chevron}</summary>
-            <div><p>No reviews yet. Reviews from customers will appear here once orders have been delivered.</p></div>
-          </details>
+        <div class="pp-buy">
+          <button class="pp-save" data-save="${p.id}" aria-pressed="false" aria-label="Save ${p.name}">${ICON.heart}<span class="vh">Save</span></button>
+          <button class="btn pp-add" data-add="${p.id}"></button>
         </div>
+        <p class="pp-add-note" aria-live="polite"></p>
+        <p class="pp-fine"><span>Free tracked shipping across the USA</span><span>Personalized free</span><span>Replaced free if it arrives damaged</span></p>
+
+        <div class="pp-tabs" role="tablist" aria-label="About this piece">
+          ${TABS.map(([id, name]) => `<button type="button" role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="false" data-tab="${id}">${name}</button>`).join("")}
+        </div>
+        ${TABS.map(([id]) => `<div class="pp-panel" role="tabpanel" id="panel-${id}" aria-labelledby="tab-${id}" data-panel="${id}" hidden>${panels[id]}</div>`).join("")}
       </div>`;
 
-    // The same design in its other sizes, then the other designs in this size.
+    // The other designs in this size, then this design in its other sizes.
     const more = [
       ...PRODUCTS.filter((x) => x.format === p.format && x.design !== p.design),
       ...PRODUCTS.filter((x) => x.design === p.design && x.format !== p.format),
@@ -819,29 +813,29 @@ function initProduct() {
     $("#related").innerHTML = more.map(railCard).join("");
 
     const links = [
-      [`${design.name} designs`, `shop.html?c=${design.id}-urns`, !!collectionBySlug(`${design.id}-urns`)],
-      ["Keepsake (3 Inch)", collectionLink("Keepsake (3 Inch)"), true],
-      ["Large (10 Inch)", collectionLink("Large (10 Inch)"), true],
-      ["Popular Urns", collectionLink("Popular Urns"), true],
-      ["Combos", "shop.html?cat=combo", true],
-      ["Size guide", "index.html#guide", true],
+      ["Keepsake (3 Inch)", collectionLink("Keepsake (3 Inch)")],
+      ["Large (10 Inch)", collectionLink("Large (10 Inch)")],
+      ["Popular Urns", collectionLink("Popular Urns")],
+      ["Combos", "shop.html?cat=combo"],
+      ["Size guide", "index.html#guide"],
     ];
-    $("#useful").innerHTML = links.filter((l) => l[2]).map(([t, h]) => `<a href="${h}">${t}</a>`).join("");
+    $("#useful").innerHTML = links.map(([t, h]) => `<a href="${h}">${t}</a>`).join("");
 
     drawBuy();
+    drawTab();
     renderSaved();
     if (first) first = false;
     else observeReveals();
     watchGallery();
   };
 
-  // Gallery: dots follow the picture in view; arrows and dots move it.
+  // Gallery: the counter and the caption follow the picture in view.
   const watchGallery = () => {
     const track = $(".pp-track", root);
-    const dots = $$(".pp-dots i", root);
     track.addEventListener("scroll", () => {
-      const i = Math.round(track.scrollLeft / track.clientWidth);
-      dots.forEach((d, n) => d.classList.toggle("on", n === i));
+      const i = Math.min(CAPS.length - 1, Math.round(track.scrollLeft / track.clientWidth));
+      $(".pp-count", root).textContent = `${pad2(i + 1)} / ${pad2(CAPS.length)}`;
+      $(".pp-cap", root).textContent = CAPS[i];
     }, { passive: true });
   };
 
@@ -868,13 +862,18 @@ function initProduct() {
       drawBuy();
       return;
     }
-    const acc = e.target.closest("[data-acc]");
-    if (acc) {
-      e.preventDefault();
-      const d = document.getElementById(acc.dataset.acc);
-      d.open = true;
-      d.scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" });
+    const tabBtn = e.target.closest("[data-tab]");
+    if (tabBtn) {
+      tab = tabBtn.dataset.tab;
+      drawTab();
     }
+  });
+
+  // "You may also love": Prev and Next move the row.
+  const rail = $("#related");
+  $("#related-section").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-rail]");
+    if (btn) rail.scrollBy({ left: Number(btn.dataset.rail) * rail.clientWidth * 0.8, behavior: reducedMotion ? "auto" : "smooth" });
   });
 
   draw();
