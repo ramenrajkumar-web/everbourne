@@ -26,29 +26,33 @@
 <body class="white home" data-hero>
 
 <main>
-  <!-- The opening film: one full window, with the words at the bottom left.
+  <!-- The opening film: one full window. The name stands across it in two halves,
+       EVER at the top left and BOURNE at the bottom right, with one line of words
+       and a small button at the bottom left.
        Until there is a real film it plays four slow scenes, one for each design.
        To show your film, put the file in the assets folder with the name film.mp4.
        It then plays here by itself; nothing in this file needs changing.
        More films: film-2.mp4 and film-3.mp4. Each gets a small picture on the right.
-       On a first visit the page opens on white with the film in a small window in the
-       middle, which then grows to fill the screen. -->
+       On a first visit the screen opens dark, the name appears letter by letter in
+       the middle, then its two halves travel to their corners as the film appears. -->
   <section class="hm-hero film" id="film" aria-label="Introduction">
     <div class="film-window">
       <div class="film-stage" id="film-stage" aria-hidden="true"></div>
       <div class="film-shade" aria-hidden="true"></div>
     </div>
     <div class="film-ui">
+    <p class="film-word a" aria-hidden="true">Ever</p>
+    <p class="film-word b" aria-hidden="true">bourne</p>
     <div class="film-copy">
-      <p class="film-label">Cremation urns and keepsakes</p>
-      <h1><span>Made to be</span><span>carried, always</span></h1>
-      <a class="film-btn" href="shop.html"><span>Explore the collection</span><i aria-hidden="true"></i></a>
+      <h1>Cremation urns and keepsakes, made to be carried, always.</h1>
+      <a class="film-btn" href="shop.html"><span>Explore the collection</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.500 9.500 9.500 2.500M4 2.500h5.500V8"/></svg></a>
     </div>
-    <div class="film-thumbs" id="film-thumbs" role="group" aria-label="Choose a scene"></div>
-    <div class="film-foot">
-      <button class="film-ic" id="film-sound" type="button" aria-label="Turn sound on" hidden></button>
-      <button class="film-ic" id="film-pause" type="button" aria-label="Pause"></button>
-      <a class="film-scroll" href="#collection"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.500" y="3.500" width="9" height="17" rx="4.500"/><path d="M12 8v3.500M10.300 14.300 12 16l1.700-1.700"/></svg><span>Scroll</span></a>
+    <div class="film-side">
+      <div class="film-thumbs" id="film-thumbs" role="group" aria-label="Choose a scene"></div>
+      <div class="film-foot">
+        <button class="film-ic" id="film-sound" type="button" aria-label="Turn sound on" hidden></button>
+        <button class="film-ic" id="film-pause" type="button" aria-label="Pause"></button>
+      </div>
     </div>
     </div>
   </section>

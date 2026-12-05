@@ -1607,42 +1607,13 @@ body { font-size: 16.5px; line-height: 1.6; }
 }
 
 /* =====================================================================
-   Version 15 — the homepage opening (after the JSW Motors loader):
-   a white page, the film in a small window in the middle with a caption
-   either side, then the window grows to fill the screen.
-   The steps are timed in filmIntro() in js/main.js.
+   Version 15 — the layers of the film window: the picture underneath,
+   the words and buttons above it. (The opening itself is in Version 17.)
    ===================================================================== */
 .film-window { position: absolute; inset: 0; overflow: hidden; background: #10120e; }
 .film-ui { position: absolute; inset: 0; pointer-events: none; }
 .film-thumbs, .film-foot { pointer-events: auto; }
-
-/* While the opening plays: no white veil, no blur, a white page behind the window */
-.js body.film-intro::after { opacity: 0; transition: none; }
-.js body.film-intro main { filter: none; transition: none; }
-.film-intro .hm-hero.film { background: #fff; }
-.film-intro .film-window { transform: scale(var(--s, 1)); border-radius: var(--rad, 0); will-change: transform; animation: filmWindowIn 0.9s var(--soft) both; }
-.film-intro .film-ui { clip-path: inset(calc((1 - var(--s, 1)) * 50%)); }
-/* The words stand in place and are uncovered by the growing window */
-.js body.film-intro .film-copy .film-label, .js body.film-intro .film-copy h1 { opacity: 1; transform: none; filter: none; transition: none; }
-.film-intro:not(.ready) .site-header { opacity: 0; }
-.film-done .site-header { animation: filmHeadIn 1s var(--soft) both; }
-@keyframes filmWindowIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes filmHeadIn { from { opacity: 0; } to { opacity: 1; } }
-
-/* The two captions beside the small window */
-.film-cap { position: absolute; top: 50%; translate: 0 -50%; margin: 0; font-family: var(--display); font-size: clamp(16px, 1.5vw, 23px); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; color: var(--ink); opacity: 0; animation: focusIn 0.9s var(--soft) 0.3s forwards; }
-.film-cap.l { left: var(--pad); }
-.film-cap.r { right: var(--pad); animation-delay: 0.65s; }
-
-@media (max-width: 1000px) {
-  /* Phone and tablet: the captions sit above and below the window */
-  .film-cap { left: 0; right: 0; text-align: center; font-size: 16px; }
-  .film-cap.l { top: calc(50% - var(--s0, 0.36) * 50svh - 34px); }
-  .film-cap.r { top: calc(50% + var(--s0, 0.36) * 50svh + 34px); }
-}
-@media (max-width: 380px) {
-  .film-cap { font-size: 14.5px; letter-spacing: 0.08em; }
-}
 
 /* =====================================================================
    Version 16 — the pieces a shop needs: the personalization box on the
@@ -1673,3 +1644,93 @@ body { font-size: 16.5px; line-height: 1.6; }
 .policy-sec p a { color: var(--ink); border-bottom: 1px solid currentColor; padding-bottom: 1px; transition: opacity 0.3s var(--soft); }
 .policy-sec p a:hover { opacity: 0.6; }
 .policy-sec [hidden] { display: none; }
+
+/* =====================================================================
+   Version 17 — the film window in the manner of Casa Momo:
+   the name stands across the film in two halves, EVER at the top left and
+   BOURNE at the bottom right; one line of words and a small button sit at
+   the bottom left; on a computer the menu sits small at the top right.
+   The opening: a dark screen, the name appears letter by letter in the
+   middle, then the halves travel to their corners as the film appears.
+   The steps are timed in filmIntro() in js/main.js.
+   ===================================================================== */
+.hm-hero.film { --fw: clamp(64px, 12.4vw, 250px); --edge: clamp(24px, 4.8vh, 48px); }
+
+/* The name, in two halves */
+.film-word { position: absolute; margin: 0; font-family: var(--display); font-weight: 400; font-size: var(--fw); line-height: 0.74; letter-spacing: -0.012em; text-transform: uppercase; white-space: nowrap; color: #f2eee2; transform-origin: 0 0; -webkit-user-select: none; user-select: none; }
+.film-word.a { left: var(--pad); top: 86px; margin-left: -0.035em; }
+.film-word.b { right: var(--pad); bottom: var(--edge); margin-right: -0.03em; }
+
+/* One line of words and a small button, bottom left */
+.film-copy { right: auto; bottom: var(--edge); max-width: min(30vw, 430px); }
+.film-copy h1 { font-family: var(--sans); font-weight: 300; font-size: clamp(17px, 1.52vw, 23px); line-height: 1.32; letter-spacing: 0.004em; text-transform: none; text-wrap: balance; }
+.film-btn { gap: 12px; min-width: 0; margin-top: clamp(16px, 2.4vh, 22px); padding: 13px 15px 12px; border-radius: 4px; background: #f2eee2; font-size: 11.5px; letter-spacing: 0.14em; }
+.film-btn svg { width: 11px; height: 11px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; transition: translate 0.4s var(--soft); }
+.film-btn:hover svg { translate: 2px -2px; }
+
+/* Small pictures and pause, in one column at the right */
+.film-side { position: absolute; right: var(--pad); top: 50%; translate: 0 -50%; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.film-side > * { pointer-events: auto; }
+.film-side .film-thumbs, .film-side .film-foot { position: static; translate: none; }
+.film-side .film-foot { flex-direction: column; gap: 6px; }
+.film-scene .urn { translate: 0 -1svh; }
+
+/* The name arrives with the page when the opening is not played */
+.js .film-word { transition: opacity 1.4s var(--soft); }
+.js body:not(.ready) .film-word { opacity: 0; }
+
+/* The page opens from dark on the home page, not from white */
+.js body.home::after { background: #10120e; }
+
+/* Computer: over the film the menu sits small at the top right, and the name takes the logo's place */
+@media (min-width: 1081px) {
+  .home:not(.scrolled) .site-header.on-dark { display: flex; justify-content: flex-end; align-items: center; gap: 14px; padding: 14px var(--pad) 0; }
+  .home:not(.scrolled) .site-header.on-dark .header-top { display: flex; order: 2; padding: 0; }
+  .home:not(.scrolled) .site-header.on-dark .header-left, .home:not(.scrolled) .site-header.on-dark .brand { display: none; }
+  .home:not(.scrolled) .site-header.on-dark .main-nav { order: 1; position: static; padding: 0; gap: clamp(15px, 1.6vw, 26px); }
+}
+@media (min-width: 1081px) and (max-width: 1399px) {
+  /* Laptop: EVER stands just under the menu line */
+  .film-word.a { top: 72px; }
+}
+@media (min-width: 1400px) {
+  /* Wide screens: EVER stands level with the menu, sized to leave it room */
+  .hm-hero.film { --fw: min(12.4vw, calc((100vw - 1046px) / 2.35), 250px); }
+  .film-word.a { top: 26px; }
+}
+
+/* Tablet and phone: the words sit above BOURNE */
+@media (max-width: 1080px) {
+  .film-word.a { top: 84px; }
+  .film-copy { right: var(--pad); bottom: calc(var(--edge) + var(--fw) * 0.74 + clamp(18px, 3vh, 30px)); max-width: 30em; }
+}
+@media (max-width: 760px) {
+  .hm-hero.film { --fw: 17.4vw; --edge: 22px; }
+  .film-word.a { top: 72px; }
+  .film-copy { max-width: 19.5em; }
+  .film-copy h1 { font-size: 17px; }
+  .film-btn { gap: 10px; padding: 13px 14px 12px; font-size: 11px; }
+  .film-scene .urn { height: min(38svh, 70vw); translate: 0 -7svh; }
+  .film-side { gap: 6px; }
+}
+
+/* ---- The opening ---- */
+.js body.film-intro::after { opacity: 0; transition: none; }
+.js body.film-intro main { filter: none; transition: none; }
+.film-intro:not(.ready) .site-header { opacity: 0; }
+.film-done .site-header { animation: filmHeadIn 1s var(--soft) both; }
+
+/* The film waits in the dark, then appears as the name parts */
+.film-intro .film-window { opacity: 0; transform: scale(1.07); }
+.film-intro.film-go .film-window { opacity: 1; transform: none; transition: opacity 1.4s var(--soft), transform 1.5s var(--soft); }
+
+/* The name: whole in the middle first, then each half to its corner */
+.js body.film-intro .film-word { opacity: 1; transition: none; transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--sc, 1)); will-change: transform; }
+.js body.film-intro.film-go .film-word { transform: none; transition: transform 1.5s cubic-bezier(0.76, 0, 0.2, 1); }
+.film-intro .film-word span { opacity: 0; }
+.film-intro.film-type .film-word span { animation: filmLetter 0.62s var(--soft) both; animation-delay: calc(var(--i) * 80ms); }
+@keyframes filmLetter { from { opacity: 0; filter: blur(8px); } to { opacity: 1; filter: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .film-word, .js body:not(.ready) .film-word { opacity: 1; transition: none; }
+}

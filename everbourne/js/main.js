@@ -1112,31 +1112,52 @@ function initIntro() {
   setTimeout(() => $(".intro")?.remove(), 3100);
 }
 
-/* Homepage opening (after the JSW Motors loader): a white page with the film in a
-   small window in the middle and a caption either side. Then the window grows to
-   fill the screen, uncovering the words, and the header and buttons come in. */
+/* Homepage opening (after the Casa Momo opening): a dark screen, the name appears
+   letter by letter in the middle, then its two halves travel to their corners
+   (EVER top left, BOURNE bottom right) while the film appears behind them.
+   After that the header, the line of words and the buttons come in. */
 function filmIntro(ready) {
   const hero = $("#film");
+  const words = $$(".film-word", hero);
+  if (words.length < 2) {
+    setTimeout(ready, 60);
+    return;
+  }
   const body = document.body;
   const root = document.documentElement;
-  const HOLD = 1900; // how long the small window stays, in milliseconds
-  const GROW = 1150; // how long it takes to fill the screen
-  const CORNER = 12; // rounded corners of the small window, in pixels
-  const s0 = innerWidth <= 760 ? 0.36 : 0.17; // size of the small window (1 = full screen)
-  const set = (s, corner) => {
-    hero.style.setProperty("--s", s.toFixed(4));
-    hero.style.setProperty("--rad", `${(corner / s).toFixed(2)}px`);
-  };
+  const LETTER = 80; // pause between one letter and the next, in milliseconds
+  const HOLD = 520; // how long the whole name rests in the middle
+  const TRAVEL = 1500; // how long the two halves take to reach their corners
+
   try { history.scrollRestoration = "manual"; } catch (e) {}
   scrollTo(0, 0);
   root.style.overflow = "hidden";
+
+  // One box for each letter, so they can appear one after another
+  const plain = words.map((w) => w.textContent.trim());
+  let count = 0;
+  words.forEach((w, i) => {
+    w.innerHTML = [...plain[i]].map((ch) => `<span style="--i:${count++}">${ch}</span>`).join("");
+  });
   body.classList.add("film-intro");
-  hero.insertAdjacentHTML(
-    "afterbegin",
-    `<p class="film-cap l" aria-hidden="true">Cremation urns and keepsakes</p><p class="film-cap r" aria-hidden="true">Carried, always</p>`
-  );
-  hero.style.setProperty("--s0", s0);
-  set(s0, CORNER);
+
+  // Where each half stands while the name is whole, in the middle of the window
+  const place = () => {
+    const box = hero.getBoundingClientRect();
+    const [a, b] = words.map((w) => w.getBoundingClientRect());
+    const whole = a.width + b.width;
+    const width = Math.min(box.width * (box.width <= 760 ? 0.8 : 0.48), 860);
+    const s = width / whole;
+    const x = box.left + (box.width - width) / 2;
+    const y = box.top + (Math.min(box.height, innerHeight) - a.height * s) / 2;
+    const put = (w, r, left) => {
+      w.style.setProperty("--tx", `${(left - r.left).toFixed(1)}px`);
+      w.style.setProperty("--ty", `${(y - r.top).toFixed(1)}px`);
+      w.style.setProperty("--sc", s.toFixed(4));
+    };
+    put(words[0], a, x);
+    put(words[1], b, x + a.width * s);
+  };
 
   let readied = false;
   let finished = false;
@@ -1150,29 +1171,37 @@ function filmIntro(ready) {
     if (finished) return;
     finished = true;
     makeReady();
-    body.classList.remove("film-intro");
-    hero.style.removeProperty("--s");
-    hero.style.removeProperty("--rad");
-    $$(".film-cap", hero).forEach((c) => c.remove());
+    body.classList.remove("film-intro", "film-type", "film-go");
+    words.forEach((w, i) => {
+      w.textContent = plain[i];
+      ["--tx", "--ty", "--sc"].forEach((v) => w.style.removeProperty(v));
+    });
     root.style.overflow = "";
     try { history.scrollRestoration = "auto"; } catch (e) {}
   };
-  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  setTimeout(() => {
-    const start = performance.now();
-    const step = (now) => {
-      if (finished) return;
-      const t = Math.min(1, (now - start) / GROW);
-      const e = ease(t);
-      set(s0 + (1 - s0) * e, CORNER * (1 - e));
-      if (t > 0.78) makeReady();
-      if (t < 1) requestAnimationFrame(step);
-      else finish();
-    };
-    requestAnimationFrame(step);
-  }, HOLD);
-  // If the tab is in the background the drawing clock stops: never leave the page stuck.
-  setTimeout(finish, HOLD + GROW + 2500);
+
+  let started = false;
+  const start = () => {
+    if (started || finished) return;
+    started = true;
+    place();
+    void hero.offsetWidth;
+    body.classList.add("film-type");
+    const typed = count * LETTER + 620;
+    setTimeout(() => !finished && body.classList.add("film-go"), typed + HOLD);
+    setTimeout(makeReady, typed + HOLD + TRAVEL * 0.72);
+    setTimeout(finish, typed + HOLD + TRAVEL + 120);
+  };
+  // Wait for the display lettering, so the name is measured in its real shape
+  const font = getComputedStyle(words[0]).fontFamily.split(",")[0].trim();
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load(`400 80px ${font}`).then(start, start);
+    setTimeout(start, 1400);
+  } else {
+    start();
+  }
+  // Never leave the page stuck, whatever happens
+  setTimeout(finish, 9000);
 }
 
 // Soft fade between pages.
