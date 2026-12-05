@@ -1,0 +1,7 @@
+# Everbourne: search engines may read every page except each visitor's own account page.
+User-agent: *
+Allow: /
+Disallow: /account
+
+# When the site has its web address, add a sitemap.xml and name it here:
+# Sitemap: https://your-address/sitemap.xml

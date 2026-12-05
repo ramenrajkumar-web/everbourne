@@ -6,6 +6,14 @@
    STILL TO CONFIRM (marked "PLACEHOLDER" below): prices, the capacity of the
    10-inch urn, and the colours used in the drawings. */
 
+/* Details typed once and used across the site.
+   email: the address customers write to. Leave it as "" until you have one;
+          the Contact section then says the details are being finalised.
+          Example:  email: "hello@your-address.com"  */
+const SITE = {
+  email: "",
+};
+
 const CATEGORIES = [
   { id: "urn", name: "Urns", note: "Full-size urns, 10 inches tall" },
   { id: "keepsake", name: "Keepsakes", note: "Small 3-inch urns, for keeping a portion close" },

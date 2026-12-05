@@ -208,6 +208,23 @@ try {
   bag = {};
 }
 
+// Text typed by a customer is always escaped before it is shown.
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* The bag is a list of "what" and "how many". "What" is the product id, followed by
+   "::" and the personalization words when the customer typed any, so the same urn
+   with two different names stays as two lines. */
+const NOTE_MAX = 60; // longest personalization, in characters. PLACEHOLDER: confirm with the engraver.
+const bagKey = (id, note) => (note ? `${id}::${note}` : id);
+const bagLines = () =>
+  Object.entries(bag)
+    .map(([key, qty]) => {
+      const i = key.indexOf("::");
+      const id = i < 0 ? key : key.slice(0, i);
+      return { key, qty, note: i < 0 ? "" : key.slice(i + 2), p: PRODUCTS.find((x) => x.id === id) };
+    })
+    .filter((l) => l.p && l.qty > 0);
+
 function saveBag() {
   try {
     localStorage.setItem(BAG_KEY, JSON.stringify(bag));
@@ -218,9 +235,7 @@ function saveBag() {
 }
 
 function renderBag() {
-  const lines = Object.entries(bag)
-    .map(([id, qty]) => ({ p: PRODUCTS.find((x) => x.id === id), qty }))
-    .filter((l) => l.p && l.qty > 0);
+  const lines = bagLines();
   const count = lines.reduce((n, l) => n + l.qty, 0);
   const total = lines.reduce((n, l) => n + l.qty * l.p.price, 0);
 
@@ -233,15 +248,16 @@ function renderBag() {
   $("#bag-items").innerHTML = lines.length
     ? lines
         .map(
-          ({ p, qty }) => `<div class="bag-line">
+          ({ p, qty, note, key }) => `<div class="bag-line">
         <a class="thumb" href="product.html?id=${p.id}" style="background:${p.tint}">${artSVG(p)}</a>
         <div>
           <h3>${p.name}</h3>
           <p>${p.sub}</p>
+          ${note ? `<p class="bag-words">Personalized: <q>${esc(note)}</q></p>` : ""}
           <div class="qty">
-            <button data-qty="-1" data-id="${p.id}" aria-label="Remove one ${p.name}">−</button>
+            <button data-qty="-1" data-id="${esc(key)}" aria-label="Remove one ${p.name}">−</button>
             <span>${qty}</span>
-            <button data-qty="1" data-id="${p.id}" aria-label="Add one ${p.name}">+</button>
+            <button data-qty="1" data-id="${esc(key)}" aria-label="Add one ${p.name}">+</button>
           </div>
         </div>
         <span class="line-price">${money(p.price * qty)}</span>
@@ -264,7 +280,10 @@ function initBag() {
     if (e.target.closest("[data-bag-close]")) return openBag(false);
     const add = e.target.closest("[data-add]");
     if (add) {
-      bag[add.dataset.add] = (bag[add.dataset.add] || 0) + 1;
+      // On a product page the words in the personalization box go with the piece.
+      const box = add.closest("#pdp, #pp-sticky") ? $("#pp-words") : null;
+      const key = bagKey(add.dataset.add, box ? box.value.trim().replace(/\s+/g, " ").slice(0, NOTE_MAX) : "");
+      bag[key] = (bag[key] || 0) + 1;
       saveBag();
       return openBag(true);
     }
@@ -779,6 +798,7 @@ function initProduct() {
   ];
   const CAPS = ["Illustration — product photo to come", "Urn and keepsake, to scale"];
   let tab = "description"; // stays open while you change design or size
+  let words = ""; // the personalization typed so far; kept while you change design or size
 
   const drawBuy = () => {
     const c = chosen();
@@ -807,6 +827,10 @@ function initProduct() {
   const draw = () => {
     extra = null;
     document.title = `${p.name} — Everbourne`;
+    // Search engines read these; they follow the piece on show.
+    const about = `${p.name}, ${p.sub}. ${p.blurb}`;
+    $$('meta[name="description"], meta[property="og:description"]').forEach((m) => (m.content = about));
+    $$('meta[property="og:title"]').forEach((m) => (m.content = document.title));
     $("#crumb").textContent = p.name;
     const rv = first ? " reveal" : "";
     const design = DESIGNS.find((d) => d.id === p.design);
@@ -851,7 +875,8 @@ function initProduct() {
       details: `<dl class="specs">${p.specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`,
       shipping: `<p>Free tracked shipping on every order, delivered across the USA. Delivery times are shown at checkout before you pay.</p>
         <p>If your order arrives damaged, we replace it free. For more, see our <a href="policies.html#shipping">shipping policy</a> and <a href="policies.html#refunds">refund policy</a>.</p>`,
-      personal: `<p>Personalization is included at no extra cost: a name, a date or a few words, so it belongs to one person only.</p>`,
+      personal: `<p>Personalization is included at no extra cost: a name, a date or a few words, so it belongs to one person only.</p>
+        <p>Type the words in the Personalization box above before you add the piece to your bag. Leave the box empty if you would like it plain.</p>`,
       reviews: `<p>No reviews yet. Reviews from customers will appear here once orders have been delivered.</p>`,
     };
 
@@ -892,6 +917,12 @@ function initProduct() {
         </div>
 
         ${setHTML}
+
+        <div class="pp-opt pp-words">
+          <div class="pp-opt-head"><label for="pp-words">Personalization</label><b>Free</b><span class="pp-words-count" aria-hidden="true">${words.length} / ${NOTE_MAX}</span></div>
+          <input type="text" id="pp-words" maxlength="${NOTE_MAX}" value="${esc(words)}" placeholder="A name, a date or a few words" autocomplete="off" spellcheck="false" aria-describedby="pp-words-note">
+          <p class="pp-words-note" id="pp-words-note">Optional. Leave it empty for a plain piece.</p>
+        </div>
 
         <div class="pp-buy">
           <button class="pp-save" data-save="${p.id}" aria-pressed="false" aria-label="Save ${p.name}">${ICON.heart}<span class="vh">Save</span></button>
@@ -939,6 +970,12 @@ function initProduct() {
       $(".pp-cap", root).textContent = CAPS[i];
     }, { passive: true });
   };
+
+  root.addEventListener("input", (e) => {
+    if (e.target.id !== "pp-words") return;
+    words = e.target.value;
+    $(".pp-words-count", root).textContent = `${words.length} / ${NOTE_MAX}`;
+  });
 
   root.addEventListener("click", (e) => {
     const go = e.target.closest("[data-go]");
@@ -1194,6 +1231,29 @@ function initHeader() {
   update();
 }
 
+/* Visitor counting, with Vercel Web Analytics: no cookies, and nothing that identifies a person.
+   It only runs on the live site, and only counts once "Analytics" is switched on for the
+   project in the Vercel dashboard. Until then this line does nothing. */
+function initAnalytics() {
+  if (!/^https?:$/.test(location.protocol) || /^(localhost|127\.|\[::1\])/.test(location.hostname)) return;
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  const tag = document.createElement("script");
+  tag.defer = true;
+  tag.src = "/_vercel/insights/script.js";
+  document.head.appendChild(tag);
+}
+
+// Contact: shows the address from SITE.email (js/products.js) wherever the page asks for it.
+function initContact() {
+  if (!SITE.email) return;
+  $$('[data-contact="empty"]').forEach((el) => (el.hidden = true));
+  $$('[data-contact="ready"]').forEach((el) => (el.hidden = false));
+  $$("[data-email]").forEach((a) => {
+    a.href = `mailto:${SITE.email}`;
+    a.textContent = SITE.email;
+  });
+}
+
 renderLayout();
 initHeader();
 initHome();
@@ -1208,3 +1268,5 @@ initIntro();
 initTransitions();
 initCursor();
 observeReveals();
+initContact();
+initAnalytics();
