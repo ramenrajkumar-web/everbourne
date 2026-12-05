@@ -328,7 +328,7 @@ function urnSVG(shape, finish) {
         (without its shadow). It lets the photograph stand exactly where the drawing stood.
    To go back to the drawing, delete the product's line. */
 const PHOTOS = {
-  "classic-urn": { src: "assets/classic-urn.webp", w: 1498, h: 2000, box: [163, 243, 1365, 1798] },
+  "classic-urn": { src: "assets/classic-urn.webp", w: 1567, h: 1881, box: [100, 168, 1334, 1758] },
 };
 
 /* A photograph, placed inside the same frame as the drawings so it can stand in for one. */
