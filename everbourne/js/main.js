@@ -1,7 +1,11 @@
-/* Everbourne — shared layout and page behaviour. */
+/* Everbourne — shared layout, motion, bag and page behaviour. */
+
+document.documentElement.classList.add("js");
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pad2 = (n) => String(n).padStart(2, "0");
 
 const NAV = [
   ["Collection", "shop.html"],
@@ -10,7 +14,7 @@ const NAV = [
   ["Questions", "index.html#faq"],
 ];
 
-/* ---------- Header + footer ---------- */
+/* ---------- Header, footer, bag drawer ---------- */
 function renderLayout() {
   const dark = document.body.hasAttribute("data-hero");
   const links = NAV.map(([t, h]) => `<a href="${h}">${t}</a>`).join("");
@@ -21,7 +25,7 @@ function renderLayout() {
       <nav aria-label="Main">${links}</nav>
       <a class="brand" href="index.html" aria-label="Everbourne home"><b>EVERBOURNE</b><span>MEMORIAL URNS</span></a>
       <div class="header-right">
-        <a href="${AMAZON_STORE_URL}" data-amazon>Shop on Amazon</a>
+        <button class="bag-btn" data-bag-open aria-haspopup="dialog">Bag (<span data-bag-count>0</span>)</button>
         <button class="menu-btn" aria-expanded="false" aria-controls="mobile-menu">Menu</button>
       </div>
     </header>
@@ -30,7 +34,7 @@ function renderLayout() {
         <a class="brand" href="index.html"><b>EVERBOURNE</b></a>
         <button class="menu-btn" style="display:block" data-close>Close</button>
       </div>
-      <div class="links">${links}<a href="${AMAZON_STORE_URL}" data-amazon>Shop on Amazon</a></div>
+      <div class="links">${links}</div>
     </div>`
   );
 
@@ -47,19 +51,33 @@ function renderLayout() {
           ${links}
         </div>
         <div class="foot-col">
-          <span class="label">Buy</span>
-          <a href="${AMAZON_STORE_URL}" data-amazon>Everbourne on Amazon</a>
+          <span class="label">Shop</span>
           <a href="shop.html?cat=adult">Adult urns</a>
           <a href="shop.html?cat=keepsake">Keepsake urns</a>
+          <a href="shop.html?cat=companion">Companion urns</a>
           <a href="shop.html?cat=pet">Pet urns</a>
         </div>
       </div>
       <div class="foot-word" aria-hidden="true">Everbourne</div>
       <div class="foot-bar">
         <span>© ${new Date().getFullYear()} Everbourne. All rights reserved.</span>
-        <span>Sold and shipped through Amazon in the USA</span>
+        <span>Delivered across the USA</span>
       </div>
-    </footer>`
+    </footer>
+    <div class="bag-overlay" data-bag-close></div>
+    <aside class="bag" role="dialog" aria-label="Your bag" aria-hidden="true">
+      <div class="bag-head">
+        <span class="label">Your bag (<span data-bag-count>0</span>)</span>
+        <button class="menu-btn" style="display:block" data-bag-close>Close</button>
+      </div>
+      <div class="bag-items" id="bag-items"></div>
+      <div class="bag-foot">
+        <div class="bag-total"><span class="label">Subtotal</span><b id="bag-total"></b></div>
+        <button class="btn" id="checkout" style="width:100%;justify-content:center">Checkout</button>
+        <p class="bag-note" id="bag-note" aria-live="polite"></p>
+      </div>
+    </aside>
+    <div class="cursor" aria-hidden="true">View</div>`
   );
 
   const menu = $("#mobile-menu");
@@ -74,13 +92,94 @@ function renderLayout() {
   $$(".links a", menu).forEach((a) => a.addEventListener("click", () => setOpen(false)));
 }
 
+/* ---------- Bag ---------- */
+const BAG_KEY = "everbourne-bag";
+let bag = {};
+try {
+  bag = JSON.parse(localStorage.getItem(BAG_KEY)) || {};
+} catch (e) {
+  bag = {};
+}
+
+function saveBag() {
+  try {
+    localStorage.setItem(BAG_KEY, JSON.stringify(bag));
+  } catch (e) {
+    /* storage unavailable: the bag lasts for this page only */
+  }
+  renderBag();
+}
+
+function renderBag() {
+  const lines = Object.entries(bag)
+    .map(([id, qty]) => ({ p: PRODUCTS.find((x) => x.id === id), qty }))
+    .filter((l) => l.p && l.qty > 0);
+  const count = lines.reduce((n, l) => n + l.qty, 0);
+  const total = lines.reduce((n, l) => n + l.qty * l.p.price, 0);
+
+  $$("[data-bag-count]").forEach((el) => (el.textContent = count));
+  $("#bag-total").textContent = money(total);
+  $(".bag-foot").hidden = !lines.length;
+  $("#bag-items").innerHTML = lines.length
+    ? lines
+        .map(
+          ({ p, qty }) => `<div class="bag-line">
+        <a class="thumb" href="product.html?id=${p.id}" style="background:${p.tint}">${urnSVG(p.shape, p.finish)}</a>
+        <div>
+          <h3>${p.name}</h3>
+          <p>${p.finishName} · ${p.capacity} cu in</p>
+          <div class="qty">
+            <button data-qty="-1" data-id="${p.id}" aria-label="Remove one ${p.name}">−</button>
+            <span>${qty}</span>
+            <button data-qty="1" data-id="${p.id}" aria-label="Add one ${p.name}">+</button>
+          </div>
+        </div>
+        <span class="line-price">${money(p.price * qty)}</span>
+      </div>`
+        )
+        .join("")
+    : `<p class="bag-empty">Your bag is empty.<br><a class="link" href="shop.html">View the collection</a></p>`;
+}
+
+function openBag(open) {
+  document.body.classList.toggle("bag-open", open);
+  $(".bag").setAttribute("aria-hidden", String(!open));
+  if (open) $(".bag [data-bag-close]").focus();
+}
+
+function initBag() {
+  renderBag();
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-bag-open]")) return openBag(true);
+    if (e.target.closest("[data-bag-close]")) return openBag(false);
+    const add = e.target.closest("[data-add]");
+    if (add) {
+      bag[add.dataset.add] = (bag[add.dataset.add] || 0) + 1;
+      saveBag();
+      return openBag(true);
+    }
+    const q = e.target.closest("[data-qty]");
+    if (q) {
+      const next = (bag[q.dataset.id] || 0) + Number(q.dataset.qty);
+      if (next > 0) bag[q.dataset.id] = next;
+      else delete bag[q.dataset.id];
+      saveBag();
+    }
+  });
+  document.addEventListener("keydown", (e) => e.key === "Escape" && openBag(false));
+  // TODO: connect a payment provider here (for example a Stripe Checkout session).
+  $("#checkout").addEventListener("click", () => {
+    $("#bag-note").textContent = "Secure checkout is being set up. Please check back soon.";
+  });
+}
+
 /* ---------- Product card ---------- */
-function cardHTML(p) {
+function cardHTML(p, i = 0) {
   return `<a class="card reveal" href="product.html?id=${p.id}">
-    <div class="tile" style="background:${p.tint}">
+    <span class="no">${pad2(i + 1)}</span>
+    <div class="tile" data-cursor style="background:${p.tint}">
       <span class="tag">${categoryName(p.category).replace(" urns", "")}</span>
       ${urnSVG(p.shape, p.finish)}
-      <span class="view">View</span>
     </div>
     <div class="meta"><h3>${p.name}</h3><span>${money(p.price)}</span></div>
     <p class="sub">${p.finishName} · ${p.capacity} cu in</p>
@@ -93,6 +192,9 @@ function initHome() {
   if (!heroUrn) return;
   const feature = PRODUCTS[0];
   heroUrn.innerHTML = urnSVG(feature.shape, feature.finish);
+
+  const word = $(".hero-word");
+  word.innerHTML = [...word.textContent.trim()].map((c, i) => `<span class="ch" style="--i:${i}">${c}</span>`).join("");
 
   $("#hero-card").innerHTML = `
     <div class="thumb">${urnSVG("classic", "midnight")}</div>
@@ -110,12 +212,30 @@ function initHome() {
   $("#cat-rows").innerHTML = CATEGORIES.map((c, i) => {
     const sample = PRODUCTS.find((p) => p.category === c.id);
     return `<a class="row" href="shop.html?cat=${c.id}">
-      <span class="num">0${i + 1}</span>
+      <span class="num">${pad2(i + 1)}</span>
       <h3>${c.name}</h3>
       <span class="note">${c.note}</span>
       <span class="peek">${sample ? urnSVG(sample.shape, sample.finish) : ""}</span>
     </a>`;
   }).join("");
+
+  // Parallax: the wordmark drifts down and the urn lifts slightly as the hero scrolls away.
+  if (!reducedMotion) {
+    const hero = $(".hero");
+    let ticking = false;
+    addEventListener(
+      "scroll",
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          hero.style.setProperty("--sy", Math.min(scrollY, hero.offsetHeight));
+          ticking = false;
+        });
+      },
+      { passive: true }
+    );
+  }
 
   initCalculator();
 }
@@ -148,7 +268,7 @@ function initCalculator() {
   update();
 }
 
-/* ---------- Shop ---------- */
+/* ---------- Listing page ---------- */
 function initShop() {
   const grid = $("#shop-grid");
   if (!grid) return;
@@ -156,13 +276,21 @@ function initShop() {
   let active = new URLSearchParams(location.search).get("cat") || "all";
   if (active !== "all" && !CATEGORIES.some((c) => c.id === active)) active = "all";
 
+  $("#strip").innerHTML = PRODUCTS.map(
+    (p, i) => `<a href="product.html?id=${p.id}" style="--i:${i}" data-cursor>
+      <span class="n">${pad2(i + 1)}</span>
+      <span class="t" style="background:${p.tint}">${urnSVG(p.shape, p.finish)}</span>
+      <span class="cap">${p.name} — ${money(p.price)}</span>
+    </a>`
+  ).join("");
+
   const draw = () => {
     filters.innerHTML = [{ id: "all", name: "All" }, ...CATEGORIES]
       .map((c) => `<button class="chip" data-cat="${c.id}" aria-pressed="${c.id === active}">${c.name}</button>`)
       .join("");
     const list = PRODUCTS.filter((p) => active === "all" || p.category === active);
     grid.innerHTML = list.length ? list.map(cardHTML).join("") : `<p class="empty">Nothing here yet.</p>`;
-    $("#count").textContent = `${list.length} ${list.length === 1 ? "urn" : "urns"}`;
+    $("#count").textContent = `${pad2(list.length)} ${list.length === 1 ? "urn" : "urns"}`;
     observeReveals();
   };
   filters.addEventListener("click", (e) => {
@@ -191,20 +319,19 @@ function initProduct() {
   $("#crumb").textContent = p.name;
 
   root.innerHTML = `
-    <div class="stage" style="background:${p.tint}">
+    <div class="stage reveal" style="background:${p.tint}">
       ${urnSVG(p.shape, p.finish)}
       <span class="label note">Illustration — product photo to come</span>
     </div>
-    <div>
+    <div class="reveal">
       <span class="label">${categoryName(p.category)}</span>
-      <h1>${p.name}</h1>
+      <h1 data-split>${p.name}</h1>
       <p class="price">${money(p.price)}</p>
       <p class="blurb">${p.blurb}</p>
       <div class="buy">
-        <a class="btn" href="${p.amazon}" data-amazon>Buy on Amazon</a>
+        <button class="btn" data-add="${p.id}">Add to bag</button>
         <a class="btn ghost" href="index.html#guide">Check the size</a>
       </div>
-      <p class="fine">Checkout, delivery and returns are handled by Amazon.</p>
       <dl class="specs">
         <div><dt>Capacity</dt><dd>${p.capacity} cubic inches</dd></div>
         <div><dt>Suitable for</dt><dd>${suitability(p)}</dd></div>
@@ -217,7 +344,7 @@ function initProduct() {
 
   const others = PRODUCTS.filter((x) => x.id !== p.id);
   const related = [...others.filter((x) => x.category === p.category), ...others.filter((x) => x.category !== p.category)];
-  $("#related").innerHTML = related.slice(0, 4).map(cardHTML).join("");
+  $("#related").innerHTML = related.slice(0, 3).map(cardHTML).join("");
 }
 
 function suitability(p) {
@@ -227,10 +354,33 @@ function suitability(p) {
   return `Body weight up to about ${p.capacity} lb`;
 }
 
-/* ---------- Reveal on scroll ---------- */
+/* ---------- Motion ---------- */
+
+// Headings rise word by word from behind a mask.
+function splitWords() {
+  $$("[data-split]:not(.split)").forEach((el) => {
+    const words = el.textContent.trim().split(/\s+/);
+    el.textContent = "";
+    words.forEach((w, i) => {
+      const outer = document.createElement("span");
+      const inner = document.createElement("span");
+      outer.className = "w";
+      inner.style.setProperty("--i", i);
+      inner.textContent = w;
+      outer.append(inner);
+      el.append(outer, " ");
+    });
+    el.classList.add("split");
+  });
+}
+
 let observer;
 function observeReveals() {
-  const items = $$(".reveal:not(.in)");
+  splitWords();
+  $$(".grid, .lp-grid").forEach((g) =>
+    $$(".card:not(.in)", g).forEach((c, i) => c.style.setProperty("--d", `${(i % 4) * 0.09}s`))
+  );
+  const items = $$(".reveal:not(.in), .split:not(.in), .strip:not(.in)");
   if (!("IntersectionObserver" in window)) {
     items.forEach((el) => el.classList.add("in"));
     return;
@@ -238,18 +388,86 @@ function observeReveals() {
   observer ||= new IntersectionObserver(
     (entries) =>
       entries.forEach((e) => {
-        if (e.isIntersecting) {
-          e.target.classList.add("in");
-          observer.unobserve(e.target);
-        }
+        if (!e.isIntersecting) return;
+        e.target.classList.add("in");
+        observer.unobserve(e.target);
+        // Drop the stagger delay once revealed so hover feels immediate.
+        setTimeout(() => e.target.style.removeProperty("--d"), 1800);
       }),
     { rootMargin: "0px 0px -8% 0px" }
   );
   items.forEach((el) => observer.observe(el));
 }
 
+// First visit of a session: monogram on a blank page, then the page is unveiled.
+function initIntro() {
+  let seen = false;
+  try {
+    seen = sessionStorage.getItem("everbourne-intro") === "1";
+    sessionStorage.setItem("everbourne-intro", "1");
+  } catch (e) {
+    seen = true;
+  }
+  const ready = () => document.body.classList.add("ready");
+  if (seen || reducedMotion) {
+    setTimeout(ready, 60);
+    return;
+  }
+  document.body.insertAdjacentHTML(
+    "beforeend",
+    `<div class="intro" aria-hidden="true"><div><div class="mono">E<i>b</i></div><span>Everbourne</span></div></div>`
+  );
+  setTimeout(ready, 1500);
+  setTimeout(() => $(".intro")?.remove(), 2700);
+}
+
+// Soft fade between pages.
+function initTransitions() {
+  if (reducedMotion) return;
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[href]");
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin) return;
+    if (url.pathname === location.pathname && url.hash) return;
+    e.preventDefault();
+    document.body.classList.add("leaving");
+    setTimeout(() => (location.href = a.href), 320);
+  });
+  addEventListener("pageshow", () => document.body.classList.remove("leaving"));
+}
+
+// A round "View" label follows the pointer over product images.
+function initCursor() {
+  const el = $(".cursor");
+  if (reducedMotion || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  document.documentElement.classList.add("has-cursor");
+  let x = 0, y = 0, tx = 0, ty = 0, running = false;
+  const tick = () => {
+    x += (tx - x) * 0.2;
+    y += (ty - y) * 0.2;
+    el.style.translate = `${x}px ${y}px`;
+    if (Math.abs(tx - x) + Math.abs(ty - y) > 0.3) requestAnimationFrame(tick);
+    else running = false;
+  };
+  addEventListener("mousemove", (e) => {
+    tx = e.clientX;
+    ty = e.clientY;
+    el.classList.toggle("on", !!e.target.closest?.("[data-cursor]"));
+    if (!running) {
+      running = true;
+      requestAnimationFrame(tick);
+    }
+  });
+  addEventListener("scroll", () => el.classList.remove("on"), { passive: true });
+}
+
 renderLayout();
 initHome();
 initShop();
 initProduct();
+initBag();
+initIntro();
+initTransitions();
+initCursor();
 observeReveals();

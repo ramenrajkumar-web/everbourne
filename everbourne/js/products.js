@@ -1,9 +1,7 @@
 /* Everbourne — catalogue data and urn illustrations.
    EVERYTHING in PRODUCTS is placeholder content: replace names, prices,
-   sizes, descriptions and Amazon links with your real listings. */
+   sizes and descriptions with your real products. */
 
-// TODO: replace with your Amazon storefront URL.
-const AMAZON_STORE_URL = "#";
 
 const CATEGORIES = [
   { id: "adult", name: "Adult urns", note: "Full-size, around 200 cubic inches" },
@@ -18,56 +16,48 @@ const PRODUCTS = [
     finishName: "Pearl white", price: 89, capacity: 200, height: 10.5, width: 6.2,
     material: "Aluminium, hand-finished", tint: "#E3DFD2",
     blurb: "A soft pearl finish with a single brushed-gold band. Quiet, classic, and made to sit comfortably in any room.",
-    amazon: "#",
   },
   {
     id: "halden", name: "Halden", category: "adult", shape: "cylinder", finish: "black",
     finishName: "Matte black", price: 79, capacity: 200, height: 9.8, width: 5.9,
     material: "Aluminium, matte coat", tint: "#D5D2C8",
     blurb: "Clean lines and a matte black surface. A modern form for a life that never needed ornament.",
-    amazon: "#",
   },
   {
     id: "marlowe", name: "Marlowe", category: "adult", shape: "classic", finish: "midnight",
     finishName: "Midnight blue", price: 95, capacity: 210, height: 10.8, width: 6.4,
     material: "Brass, lacquered", tint: "#D9DCE0",
     blurb: "Deep midnight blue with a silver band, like the last light over water.",
-    amazon: "#",
   },
   {
     id: "senna", name: "Senna", category: "adult", shape: "round", finish: "sage",
     finishName: "Sage green", price: 99, capacity: 200, height: 8.6, width: 7.4,
     material: "Ceramic, satin glaze", tint: "#DCE0D5",
     blurb: "A rounded, grounded shape in sage green. Calm to look at, reassuring to hold.",
-    amazon: "#",
   },
   {
     id: "wren", name: "Wren", category: "keepsake", shape: "classic", finish: "rose",
     finishName: "Dusty rose", price: 29, capacity: 3, height: 2.9, width: 1.8,
     material: "Brass, lacquered", tint: "#EADDD7",
     blurb: "A small keepsake that fits in the palm, for sharing a portion of ashes among family.",
-    amazon: "#",
   },
   {
     id: "tolan", name: "Tolan", category: "keepsake", shape: "cylinder", finish: "bronze",
     finishName: "Aged bronze", price: 32, capacity: 5, height: 3.2, width: 2.1,
     material: "Brass, aged finish", tint: "#E2D8C8",
     blurb: "A compact bronze keepsake with a secure threaded lid.",
-    amazon: "#",
   },
   {
     id: "duet", name: "Duet", category: "companion", shape: "round", finish: "pewter",
     finishName: "Brushed pewter", price: 159, capacity: 400, height: 10.9, width: 9.3,
     material: "Aluminium, brushed", tint: "#DCDDDB",
     blurb: "A double-capacity urn for two people who belong together.",
-    amazon: "#",
   },
   {
     id: "bramble", name: "Bramble", category: "pet", shape: "tapered", finish: "sand",
     finishName: "Warm sand", price: 49, capacity: 45, height: 5.6, width: 3.9,
     material: "Aluminium, satin coat", tint: "#E8E0CE",
     blurb: "A gentle tapered urn for a much-loved companion, sized for pets up to about 45 lb.",
-    amazon: "#",
   },
 ];
 

@@ -4,24 +4,34 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The collection — Everbourne</title>
-  <meta name="description" content="Browse Everbourne cremation urns: adult, keepsake, companion and pet urns.">
+  <meta name="description" content="Browse Everbourne cremation urns: adult, keepsake, companion and pet urns, delivered across the USA.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
+<body class="white">
 
 <main>
-  <div class="wrap page-head">
-    <span class="label" id="count"></span>
-    <h1>The collection</h1>
-    <p>Urns for adults, companions, keepsakes and pets. Every piece is available to order on Amazon.</p>
+  <div class="wrap lp-head">
+    <div class="lp-meta">
+      <span class="label">The collection</span>
+      <span class="label" id="count"></span>
+    </div>
+    <h1 class="lp-intro" data-split>Urns for the people and companions we keep close. Made quietly, to last.</h1>
   </div>
+
+  <div class="wrap">
+    <div class="strip" id="strip"></div>
+  </div>
+
   <section class="shop">
     <div class="wrap">
-      <div class="filters" id="filters" role="group" aria-label="Filter by type"></div>
-      <div class="grid" id="shop-grid"></div>
+      <div class="lp-bar">
+        <div class="filters" id="filters" role="group" aria-label="Filter by type"></div>
+        <span class="label">Delivered across the USA</span>
+      </div>
+      <div class="lp-grid" id="shop-grid"></div>
     </div>
   </section>
 </main>
