@@ -7,12 +7,11 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const pad2 = (n) => String(n).padStart(2, "0");
 
-/* Main menu. `sub` items open as a dropdown under the link. */
-const byDesign = (format, word) => DESIGNS.map((d) => [`${d.name} ${word}`, `product.html?id=${d.id}-${format}`]);
+/* Main menu. `cols` opens a wide panel of columns (the lists are MENUS in products.js);
+   `sub` opens a small dropdown. */
 const NAV = [
   { t: "Home", h: "index.html" },
-  { t: "Urns", h: "shop.html?cat=urn", sub: [...byDesign("urn", "Urn"), ["All urns", "shop.html?cat=urn"]] },
-  { t: "Keepsakes", h: "shop.html?cat=keepsake", sub: [...byDesign("keepsake", "Keepsake"), ["All keepsakes", "shop.html?cat=keepsake"]] },
+  ...MENUS.map((m) => ({ t: m.name, h: m.name === "By Category" ? "shop.html" : collectionLink(m.name), cols: m.cols })),
   {
     t: "Combos", h: "shop.html?cat=combo",
     sub: [
@@ -22,14 +21,18 @@ const NAV = [
       ["All combos", "shop.html?cat=combo"],
     ],
   },
-  { t: "Size guide", h: "index.html#guide" },
-  { t: "Our name", h: "index.html#name" },
-  { t: "Questions", h: "index.html#faq" },
+  { t: "Contact us", h: "policies.html#contact" },
+];
+const FOOT_NAV = [
+  ["Home", "index.html"], ["Size guide", "index.html#guide"], ["Our name", "index.html#name"],
+  ["Questions", "index.html#faq"], ["Contact us", "policies.html#contact"],
 ];
 
 const ICON = {
   search: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>`,
   heart: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.7a4.300 4.300 0 0 1 7.500 2.600c0 5.600-7.500 10.200-7.500 10.200z"/></svg>`,
+  account: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.200" r="3.700"/><path d="M4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></svg>`,
+  burger: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 6.500h17M3.500 12h17M3.500 17.500h17"/></svg>`,
   bag: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.500h14l-1 12H6z"/><path d="M9 8.500V7a3 3 0 0 1 6 0v1.500"/></svg>`,
   chevron: `<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>`,
   arrow: `<svg viewBox="0 0 20 10" aria-hidden="true"><path d="M0 5h18M14 1l4 4-4 4"/></svg>`,
@@ -38,27 +41,54 @@ const ICON = {
 /* ---------- Header, footer, bag drawer ---------- */
 function renderLayout() {
   const dark = document.body.hasAttribute("data-hero");
-  const links = NAV.map((n) => `<a href="${n.h}">${n.t}</a>`).join("");
-  const mainNav = NAV.map((n) =>
-    n.sub
-      ? `<div class="nav-item has-sub">
+  const links = FOOT_NAV.map(([t, h]) => `<a href="${h}">${t}</a>`).join("");
+  const colsHTML = (cols) =>
+    cols.map((c) => `<div class="mega-col"><b>${c.h}</b>${c.items.map((t) => `<a href="${collectionLink(t)}">${t}</a>`).join("")}</div>`).join("");
+  const subHTML = (sub) =>
+    sub.map(([t, h], i) => `<a href="${h}"${i === sub.length - 1 ? ' class="all"' : ""}>${t}</a>`).join("");
+
+  // Desktop: the row of links under the logo.
+  const mainNav = NAV.map((n) => {
+    if (n.cols)
+      return `<div class="nav-item has-sub${n.cols.length > 1 ? " has-mega" : ""}">
           <a href="${n.h}" aria-haspopup="true">${n.t}${ICON.chevron}</a>
-          <div class="nav-drop">${n.sub.map(([t, h]) => `<a href="${h}">${t}</a>`).join("")}</div>
-        </div>`
-      : `<div class="nav-item"><a href="${n.h}">${n.t}</a></div>`
-  ).join("");
+          <div class="nav-drop mega" style="--cols:${n.cols.length}">${colsHTML(n.cols)}</div>
+        </div>`;
+    if (n.sub)
+      return `<div class="nav-item has-sub">
+          <a href="${n.h}" aria-haspopup="true">${n.t}${ICON.chevron}</a>
+          <div class="nav-drop">${subHTML(n.sub)}</div>
+        </div>`;
+    return `<div class="nav-item"><a href="${n.h}">${n.t}</a></div>`;
+  }).join("");
+
+  // Phone and tablet: the full-screen menu. Rows with more inside open in place.
+  const OFFSET = ["0%", "30%", "10%", "42%", "4%", "34%", "16%"];
+  const menuRows = NAV.map((n, i) => {
+    const st = `style="--i:${i};--x:${OFFSET[i % OFFSET.length]}"`;
+    if (!n.cols && !n.sub) return `<a class="row" href="${n.h}" ${st} data-cursor><span>${n.t}</span></a>`;
+    return `<div class="menu-group">
+        <button class="row" type="button" ${st} aria-expanded="false"><span>${n.t}</span>${ICON.chevron}</button>
+        <div class="menu-sub"><div class="menu-sub-clip">
+          <div class="menu-sub-in${n.cols ? "" : " plain"}">${n.cols ? colsHTML(n.cols) : subHTML(n.sub)}</div>
+        </div></div>
+      </div>`;
+  }).join("");
 
   document.body.insertAdjacentHTML(
     "afterbegin",
     `<header class="site-header ${dark ? "on-dark" : "solid"}">
       <div class="header-top">
-        <span class="header-note">Delivered across the USA</span>
-        <a class="brand" href="index.html" aria-label="Everbourne home">${logoSVG("horizontal")}</a>
+        <div class="header-left">
+          <button class="icon-btn burger" aria-label="Menu" aria-expanded="false" aria-controls="menu">${ICON.burger}</button>
+          <span class="header-note">Delivered across the USA</span>
+        </div>
+        <a class="brand" href="index.html" aria-label="Everbourne home">${logoSVG("horizontal")}${logoSVG("icon", "logo-mark")}</a>
         <div class="header-right">
           <button class="icon-btn" data-search-open aria-label="Search" aria-haspopup="dialog">${ICON.search}</button>
+          <a class="icon-btn" href="account.html" aria-label="Account">${ICON.account}</a>
           <a class="icon-btn" href="shop.html?cat=saved" aria-label="Saved items">${ICON.heart}<span class="badge" data-saved-count hidden></span></a>
           <button class="icon-btn" data-bag-open aria-label="Bag" aria-haspopup="dialog">${ICON.bag}<span class="badge" data-bag-count data-hide-zero>0</span></button>
-          <button class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
         </div>
       </div>
       <nav class="main-nav" aria-label="Main">${mainNav}</nav>
@@ -79,7 +109,7 @@ function renderLayout() {
         <button class="menu-btn" data-menu-close>Close</button>
       </div>
       <nav class="menu-rows" aria-label="Menu">
-        ${NAV.map((n, i) => `<a href="${n.h}" style="--i:${i}" data-cursor><span>${n.t}</span></a>`).join("")}
+        ${menuRows}
       </nav>
       <div class="menu-foot">
         <span>© ${new Date().getFullYear()} Everbourne</span>
@@ -142,7 +172,7 @@ function renderLayout() {
   );
 
   const menu = $("#menu");
-  const openBtn = $(".site-header .menu-btn");
+  const openBtn = $(".site-header .burger");
   const setOpen = (open) => {
     document.body.classList.toggle("menu-open", open);
     menu.setAttribute("aria-hidden", String(!open));
@@ -153,6 +183,19 @@ function renderLayout() {
   openBtn.addEventListener("click", () => setOpen(true));
   $("[data-menu-close]", menu).addEventListener("click", () => setOpen(false));
   $$(".menu-rows a", menu).forEach((a) => a.addEventListener("click", () => setOpen(false)));
+  $$(".menu-group > .row", menu).forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const group = btn.parentElement;
+      const open = !group.classList.contains("open");
+      $$(".menu-group.open", menu).forEach((g) => {
+        g.classList.remove("open");
+        $(".row", g).setAttribute("aria-expanded", "false");
+      });
+      group.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", String(open));
+      if (open) setTimeout(() => group.scrollIntoView({ block: "nearest", behavior: "smooth" }), 480);
+    })
+  );
   document.addEventListener("keydown", (e) => e.key === "Escape" && setOpen(false));
 }
 
@@ -297,9 +340,14 @@ function initSearch() {
       const hay = `${p.name} ${p.sub} ${p.formatLabel} ${categoryName(p.category)}`.toLowerCase();
       return words.every((w) => hay.includes(w));
     });
+    // Menu collections ("Deer", "Urns For Mom", ...) can be found by name too.
+    const cols = COLLECTIONS.filter((c) => words.every((w) => `${c.title} ${c.group}`.toLowerCase().includes(w))).slice(0, 6);
+    const colHTML = cols.length
+      ? `<span class="label">Collections</span><div class="search-cols">${cols.map((c) => `<a href="shop.html?c=${c.slug}">${c.title}</a>`).join("")}</div>`
+      : "";
     out.innerHTML = hits.length
-      ? `<span class="label">${hits.length} ${hits.length === 1 ? "result" : "results"}</span>${hits.slice(0, 8).map(row).join("")}`
-      : `<p class="search-empty">Nothing matches "${input.value.replace(/[<>&"]/g, "")}". Try "urn", "keepsake" or a design name.</p>`;
+      ? `${colHTML}<span class="label">${hits.length} ${hits.length === 1 ? "result" : "results"}</span>${hits.slice(0, 8).map(row).join("")}`
+      : colHTML || `<p class="search-empty">Nothing matches "${input.value.replace(/[<>&"]/g, "")}". Try "urn", "keepsake" or a design name.</p>`;
   };
   const setOpen = (open) => {
     document.body.classList.toggle("search-open", open);
@@ -472,10 +520,19 @@ function initShop() {
   if (!grid) return;
   const filters = $("#filters");
   const params = new URLSearchParams(location.search);
-  let active = params.get("cat") || "all";
+  const col = collectionBySlug(params.get("c")); // a menu collection, e.g. shop.html?c=deer
+  let active = col ? "collection" : params.get("cat") || "all";
   let type = params.get("type"); // one kind of combo, e.g. "1-4"
-  if (active !== "all" && active !== "saved" && !CATEGORIES.some((c) => c.id === active)) active = "all";
+  if (!["all", "saved", "collection"].includes(active) && !CATEGORIES.some((c) => c.id === active)) active = "all";
   if (active !== "combo" || !FORMATS.some((f) => f.id === type)) type = null;
+
+  if (col) {
+    document.title = `${col.title} — Everbourne`;
+    $(".lp-meta .label").textContent = col.group ? `${col.menu} · ${col.group}` : "The collection";
+    $(".lp-intro").textContent = col.title;
+    $("#strip").parentElement.hidden = true;
+    $(".lp-head").classList.add("is-collection");
+  }
 
   // The strip shows the four designs, full-size and keepsake.
   $("#strip").innerHTML = PRODUCTS.filter((p) => p.category !== "combo").map(
@@ -492,6 +549,16 @@ function initShop() {
     filters.innerHTML = tabs
       .map((c) => `<button class="chip" data-cat="${c.id}" aria-pressed="${c.id === active}">${c.name}</button>`)
       .join("");
+    if (active === "collection") {
+      // A collection with nothing in it yet says so, then shows the current range.
+      const own = productsIn(col);
+      const soon = `<p class="soon">The ${col.title} collection is being prepared and will appear here. Until then, this is our current collection.</p>`;
+      if (!own.length && !$(".soon")) grid.insertAdjacentHTML("beforebegin", soon);
+      grid.innerHTML = (own.length ? own : PRODUCTS).map(cardHTML).join("");
+      $("#count").textContent = own.length ? `${pad2(own.length)} pieces` : "Coming soon";
+      observeReveals();
+      return;
+    }
     const list =
       active === "saved"
         ? PRODUCTS.filter((p) => saved.includes(p.id))
@@ -506,6 +573,11 @@ function initShop() {
   filters.addEventListener("click", (e) => {
     const btn = e.target.closest(".chip");
     if (!btn) return;
+    if (col) {
+      // Leaving a collection page: load the normal listing so its heading comes back.
+      location.href = btn.dataset.cat === "all" ? "shop.html" : `shop.html?cat=${btn.dataset.cat}`;
+      return;
+    }
     active = btn.dataset.cat;
     type = null;
     history.replaceState(null, "", active === "all" ? "shop.html" : `shop.html?cat=${active}`);

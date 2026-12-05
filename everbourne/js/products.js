@@ -112,6 +112,81 @@ const PRODUCTS = FORMATS.flatMap((f) =>
    replace with your real best sellers once you have sales. */
 const BEST_SELLERS = ["classic-urn", "teardrop-1-1", "monar-1-4", "tasty-urn"];
 
+/* ---------- Menus and collections ----------
+
+   The four big menus in the header. Every entry opens its own collection page
+   (shop.html?c=deer, shop.html?c=urns-for-mom, ...).
+
+   A collection page is empty ("coming soon") until products are put in it.
+   TO PUT A DESIGN IN A COLLECTION: add its short name to that design above, e.g.
+     { id: "teardrop", name: "Teardrop", ..., collections: ["deer", "ocean", "urns-for-mom"] }
+   The short name is the menu text in lower case with dashes: "Tree Of Life" -> "tree-of-life",
+   "Keepsake (3 Inch)" -> "keepsake-3-inch". */
+
+const MENUS = [
+  {
+    name: "Wildlife Urns", suffix: " Urns",
+    cols: [
+      { h: "Animals", items: ["Deer", "Tiger", "Lion", "Dragon", "Elephant", "Horse", "Fish"] },
+      { h: "Animals", items: ["Zebra", "Mammoth", "Moose", "Turtle", "Snake", "Bear", "Butterfly"] },
+      { h: "Birds", items: ["Cardinal Bird", "Humming Bird", "Puffin Bird", "Dove", "Owl", "Chicken", "Penguin"] },
+      { h: "Birds", items: ["Peacock", "Phoenix", "Sparrow", "Parrot", "Eagle", "Toucan"] },
+    ],
+  },
+  {
+    name: "By Theme", suffix: " Urns",
+    cols: [
+      { h: "Nature", items: ["Ocean", "Beach", "Mountain", "Aurora Borealis", "Galaxy", "Sunset", "Moon"] },
+      { h: "Sports", items: ["Chess", "Golf", "Basketball", "Baseball", "Football"] },
+      { h: "Hobby", items: ["Snowflake", "Guitar", "Gym", "Fishing", "Tarot", "Flower", "Car", "Music"] },
+      { h: "Miscellaneous", items: ["Pattern", "Paws", "Tree Of Life", "Maple Leaf", "Lotus", "Cross", "Abstract"] },
+    ],
+  },
+  {
+    name: "By Category", suffix: "",
+    cols: [
+      { h: "Shop By Size", items: ["Keepsake (3 Inch)", "Medium (6 Inch)", "Large (10 Inch)", "XXL (12 Inch)"] },
+      { h: "Trending Categories", items: ["Popular Urns", "Cremation Urns", "Unique Urns", "Custom Urns", "Cremation Jewelry"] },
+      { h: "Our Recommendations", items: ["Urns For Mom", "Urns For Dad", "Urns On Sale", "Adult Urns", "Companion Urn"] },
+      { h: "Shop By Design", items: ["Teardrop Urns", "Heart Urns", "Marble Urns", "Wooden Urns", "Premium Urn"] },
+    ],
+  },
+  {
+    name: "Pet Urns", suffix: "",
+    cols: [{ h: "Pet Urns", items: ["Dog Urns", "Cat Urns", "Pet Urns for Ashes"] }],
+  },
+];
+
+const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const collectionLink = (name) => `shop.html?c=${slugify(name)}`;
+
+/* Collections that the current range already fills, worked out from what each product is. */
+const COLLECTION_RULES = {
+  "keepsake-3-inch": (p) => p.format === "keepsake",
+  "large-10-inch": (p) => p.format === "urn",
+  "popular-urns": (p) => BEST_SELLERS.includes(p.id),
+  "cremation-urns": () => true,
+  "adult-urns": (p) => p.format === "urn",
+  "teardrop-urns": (p) => p.design === "teardrop",
+};
+
+/* One entry per menu item, plus one per menu (which gathers everything under it). */
+const COLLECTIONS = MENUS.flatMap((m) => {
+  const items = m.cols.flatMap((c) =>
+    c.items.map((name) => ({ slug: slugify(name), name, title: name + m.suffix, menu: m.name, group: c.h }))
+  );
+  return [{ slug: slugify(m.name), name: m.name, title: m.name, menu: m.name, group: "", children: items.map((i) => i.slug) }, ...items];
+});
+const collectionBySlug = (s) => COLLECTIONS.find((c) => c.slug === s);
+
+function productsIn(col) {
+  const slugs = col.children || [col.slug];
+  return PRODUCTS.filter((p) => {
+    const tags = (DESIGNS.find((d) => d.id === p.design) || {}).collections || [];
+    return slugs.some((s) => tags.includes(s) || (COLLECTION_RULES[s] && COLLECTION_RULES[s](p)));
+  });
+}
+
 /* ---------- Urn illustrations (stand-ins until product photos are added) ---------- */
 
 const FINISHES = {
