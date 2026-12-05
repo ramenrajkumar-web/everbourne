@@ -2052,17 +2052,21 @@ a:hover > * > .go svg { translate: 1px -1px; }
 }
 
 /* =====================================================================
-   Version 22 — The picture card inside the dark "Engraved in their name"
-   band is dark too, so it belongs to the band: a pool of light on a dark
-   wall, in the colour of the design on show (as on the tall cards).
+   Version 22 — The "Engraved in their name" band is light, like the rest
+   of the page: ivory, with dark words. The picture has no box around it:
+   the urn stands straight on the band, with a soft pool of light behind
+   it in the colour of the design on show.
    ===================================================================== */
-.hm-inset { position: relative; isolation: isolate; overflow: hidden; background: #0d0f0b; color: #f2eee2; }
-.hm-inset::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(62% 46% at 50% 45%, #4a5343 0%, #1f231c 52%, #0d0f0b 100%); opacity: 0.9; }
+.hm-band { background: var(--ivory); color: var(--ink); }
+.hm-band .label { color: var(--muted); }
+.hm-band-text p { opacity: 1; color: var(--ink-2); }
+.hm-band-cap { opacity: 0.6; }
+
+.hm-inset { position: relative; isolation: isolate; background: none; color: var(--ink); }
+.hm-inset::before { content: ""; position: absolute; inset: -8% -14%; z-index: -1; pointer-events: none; background: radial-gradient(50% 46% at 50% 43%, #fffdf6 0%, rgba(255, 253, 246, 0) 100%); }
 @supports (background: color-mix(in srgb, red, blue)) {
-  .hm-inset::before { background: radial-gradient(62% 46% at 50% 45%, color-mix(in srgb, var(--tint, #e3dfd2) 46%, #2a2e25) 0%, color-mix(in srgb, var(--tint, #e3dfd2) 12%, #1a1d17) 50%, #0d0f0b 100%); }
+  .hm-inset::before { background: radial-gradient(50% 46% at 50% 43%, color-mix(in srgb, var(--tint, #e3dfd2) 22%, #fffdf7) 0%, rgba(255, 253, 247, 0) 100%); }
 }
-.hm-inset-art .urn { filter: drop-shadow(0 28px 30px rgba(0, 0, 0, 0.5)); }
+.hm-inset-art .urn { filter: drop-shadow(0 26px 24px rgba(70, 58, 36, 0.2)); }
 .hm-inset-thumbs { position: relative; }
-.hm-inset-thumbs button { background: rgba(242, 238, 226, 0.07); }
-.hm-inset-thumbs button:hover { box-shadow: inset 0 0 0 1px rgba(242, 238, 226, 0.4); }
-.hm-inset-thumbs button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px #f2eee2; }
+.hm-inset-thumbs button { background: rgba(255, 253, 247, 0.7); }
