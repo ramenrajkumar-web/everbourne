@@ -26,15 +26,22 @@ function renderLayout() {
       <a class="brand" href="index.html" aria-label="Everbourne home"><b>EVERBOURNE</b><span>MEMORIAL URNS</span></a>
       <div class="header-right">
         <button class="bag-btn" data-bag-open aria-haspopup="dialog">Bag (<span data-bag-count>0</span>)</button>
-        <button class="menu-btn" aria-expanded="false" aria-controls="mobile-menu">Menu</button>
+        <button class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
       </div>
     </header>
-    <div class="mobile-menu" id="mobile-menu">
-      <div class="top">
-        <a class="brand" href="index.html"><b>EVERBOURNE</b></a>
-        <button class="menu-btn" style="display:block" data-close>Close</button>
+    <div class="menu" id="menu" aria-hidden="true">
+      <div class="menu-top">
+        <span class="label">Menu</span>
+        <a class="brand" href="index.html"><b>EVERBOURNE</b><span>MEMORIAL URNS</span></a>
+        <button class="menu-btn" data-menu-close>Close</button>
       </div>
-      <div class="links">${links}</div>
+      <nav class="menu-rows" aria-label="Menu">
+        ${NAV.map(([t, h], i) => `<a href="${h}" style="--i:${i}" data-cursor><span>${t}</span></a>`).join("")}
+      </nav>
+      <div class="menu-foot">
+        <span>© ${new Date().getFullYear()} Everbourne</span>
+        <span>Delivered across the USA</span>
+      </div>
     </div>`
   );
 
@@ -77,19 +84,27 @@ function renderLayout() {
         <p class="bag-note" id="bag-note" aria-live="polite"></p>
       </div>
     </aside>
-    <div class="cursor" aria-hidden="true">View</div>`
+    <div class="cursor" aria-hidden="true">
+      <svg viewBox="0 0 100 100">
+        <defs><path id="cursor-ring" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0"/></defs>
+        <text><textPath href="#cursor-ring" textLength="236" lengthAdjust="spacing">VIEW MORE • VIEW MORE • </textPath></text>
+      </svg>
+    </div>`
   );
 
-  const menu = $("#mobile-menu");
+  const menu = $("#menu");
   const openBtn = $(".site-header .menu-btn");
   const setOpen = (open) => {
-    menu.classList.toggle("open", open);
+    document.body.classList.toggle("menu-open", open);
+    menu.setAttribute("aria-hidden", String(!open));
     openBtn.setAttribute("aria-expanded", String(open));
     document.body.style.overflow = open ? "hidden" : "";
+    if (open) $("[data-menu-close]", menu).focus();
   };
   openBtn.addEventListener("click", () => setOpen(true));
-  $("[data-close]", menu).addEventListener("click", () => setOpen(false));
-  $$(".links a", menu).forEach((a) => a.addEventListener("click", () => setOpen(false)));
+  $("[data-menu-close]", menu).addEventListener("click", () => setOpen(false));
+  $$(".menu-rows a", menu).forEach((a) => a.addEventListener("click", () => setOpen(false)));
+  document.addEventListener("keydown", (e) => e.key === "Escape" && setOpen(false));
 }
 
 /* ---------- Bag ---------- */
@@ -193,9 +208,6 @@ function initHome() {
   const feature = PRODUCTS[0];
   heroUrn.innerHTML = urnSVG(feature.shape, feature.finish);
 
-  const word = $(".hero-word");
-  word.innerHTML = [...word.textContent.trim()].map((c, i) => `<span class="ch" style="--i:${i}">${c}</span>`).join("");
-
   $("#hero-card").innerHTML = `
     <div class="thumb">${urnSVG("classic", "midnight")}</div>
     <div class="text">
@@ -204,40 +216,99 @@ function initHome() {
       <p>Midnight blue with a silver band. 210 cubic inches.</p>
     </div>`;
 
-  const tiles = [["classic", "pearl"], ["cylinder", "midnight"], ["round", "sage"], ["classic", "rose"]];
+  const tiles = [["classic", "pearl"], ["cylinder", "midnight"], ["round", "sage"], ["classic", "rose"], ["cylinder", "bronze"], ["round", "pewter"]];
   $$(".float-tile").forEach((el, i) => (el.innerHTML = urnSVG(...tiles[i])));
 
   $("#featured").innerHTML = PRODUCTS.filter((p) => p.category === "adult").slice(0, 4).map(cardHTML).join("");
 
-  $("#cat-rows").innerHTML = CATEGORIES.map((c, i) => {
-    const sample = PRODUCTS.find((p) => p.category === c.id);
-    return `<a class="row" href="shop.html?cat=${c.id}">
-      <span class="num">${pad2(i + 1)}</span>
-      <h3>${c.name}</h3>
-      <span class="note">${c.note}</span>
-      <span class="peek">${sample ? urnSVG(sample.shape, sample.finish) : ""}</span>
-    </a>`;
-  }).join("");
-
-  // Parallax: the wordmark drifts down and the urn lifts slightly as the hero scrolls away.
-  if (!reducedMotion) {
-    const hero = $(".hero");
-    let ticking = false;
-    addEventListener(
-      "scroll",
-      () => {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(() => {
-          hero.style.setProperty("--sy", Math.min(scrollY, hero.offsetHeight));
-          ticking = false;
-        });
-      },
-      { passive: true }
-    );
-  }
-
+  initCategories();
+  initParallax();
   initCalculator();
+}
+
+// Category list: the image on the right changes with the hovered (or focused) item.
+function initCategories() {
+  const root = $("#acts");
+  const samples = CATEGORIES.map((c) => PRODUCTS.find((p) => p.category === c.id));
+  const edge = (cls, par, skew, p) =>
+    `<div class="acts-edge ${cls}" data-par="${par}" data-skew="${skew}" style="background:${p.tint}">${urnSVG(p.shape, p.finish)}</div>`;
+  root.innerHTML = `
+    ${edge("e1", -70, 4, PRODUCTS[1])}${edge("e2", 90, -5, PRODUCTS[5])}${edge("e3", -120, -3, PRODUCTS[2])}
+    <div class="acts-list reveal">
+      <span class="label">Shop by need</span>
+      <div class="acts-items">
+        ${CATEGORIES.map((c, i) => `<a class="act${i ? "" : " on"}" href="shop.html?cat=${c.id}" data-i="${i}" data-cursor>${c.name}</a>`).join("")}
+      </div>
+      <p class="acts-note" id="acts-note">${CATEGORIES[0].note}</p>
+    </div>
+    <div class="acts-stage reveal">
+      ${samples.map((p, i) => `<div class="act-img${i ? "" : " on"}" style="background:${p.tint}">${urnSVG(p.shape, p.finish)}</div>`).join("")}
+    </div>`;
+
+  const items = $$(".act", root);
+  const imgs = $$(".act-img", root);
+  let active = 0;
+  let timer;
+  const show = (i) => {
+    if (i === active) return;
+    items.forEach((el, k) => el.classList.toggle("on", k === i));
+    imgs.forEach((el, k) => {
+      el.classList.toggle("prev", k === active);
+      el.classList.toggle("on", k === i);
+    });
+    $("#acts-note").textContent = CATEGORIES[i].note;
+    active = i;
+    clearTimeout(timer);
+    timer = setTimeout(() => imgs.forEach((el) => el.classList.remove("prev")), 1000);
+  };
+  items.forEach((el) => {
+    el.addEventListener("mouseenter", () => show(Number(el.dataset.i)));
+    el.addEventListener("focus", () => show(Number(el.dataset.i)));
+  });
+}
+
+// Scroll-driven drift: tiles move at their own speed and lean with scroll velocity,
+// easing toward the real scroll position so the motion feels weighted.
+function initParallax() {
+  const hero = $(".hero");
+  const tiles = $$("[data-par]").map((el) => ({
+    el,
+    section: el.closest("section"),
+    par: Number(el.dataset.par),
+    skew: Number(el.dataset.skew || 0),
+  }));
+  const place = (cur) => {
+    const lag = scrollY - cur;
+    hero.style.setProperty("--sy", Math.min(Math.max(cur, 0), hero.offsetHeight));
+    const lean = Math.max(-7, Math.min(7, lag * 0.05));
+    tiles.forEach((t) => {
+      const r = t.section.getBoundingClientRect();
+      if (r.bottom < -300 || r.top > innerHeight + 300) return;
+      const progress = (r.top + lag + r.height / 2 - innerHeight / 2) / innerHeight;
+      t.el.style.transform = `translate3d(0, ${(progress * t.par).toFixed(1)}px, 0) skewY(${(t.skew + lean).toFixed(2)}deg)`;
+    });
+  };
+  if (reducedMotion) {
+    tiles.forEach((t) => (t.el.style.transform = `skewY(${t.skew}deg)`));
+    return;
+  }
+  let cur = scrollY;
+  let running = false;
+  const tick = () => {
+    cur += (scrollY - cur) * 0.1;
+    if (Math.abs(scrollY - cur) < 0.2) cur = scrollY;
+    place(cur);
+    if (cur !== scrollY) requestAnimationFrame(tick);
+    else running = false;
+  };
+  const start = () => {
+    if (running) return;
+    running = true;
+    requestAnimationFrame(tick);
+  };
+  addEventListener("scroll", start, { passive: true });
+  addEventListener("resize", () => place(cur));
+  place(cur);
 }
 
 function initCalculator() {
@@ -380,7 +451,7 @@ function observeReveals() {
   $$(".grid, .lp-grid").forEach((g) =>
     $$(".card:not(.in)", g).forEach((c, i) => c.style.setProperty("--d", `${(i % 4) * 0.09}s`))
   );
-  const items = $$(".reveal:not(.in), .split:not(.in), .strip:not(.in)");
+  const items = $$(".reveal:not(.in), .split:not(.in), .strip:not(.in), .meaning:not(.in)");
   if (!("IntersectionObserver" in window)) {
     items.forEach((el) => el.classList.add("in"));
     return;
