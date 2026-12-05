@@ -15,24 +15,24 @@
 <body class="white home" data-hero>
 
 <main>
-  <!-- Hero: one full-width panel, the urn in the middle, the name across the bottom.
-       When you have a short film or a photograph, put the file in assets/ and add ONE of
-       these lines as the first line inside the section below (right after the line that
-       starts with "section class=hm-hero"). It fills the whole panel behind the words and
-       takes the place of the drawing:
-         <video class="hm-media" src="assets/hero.mp4" autoplay muted loop playsinline></video>
-         <img class="hm-media" src="assets/hero.jpg" alt="">
-       The same line works inside the large tiles and panels further down. -->
-  <section class="hm-hero" aria-label="Introduction">
-    <div class="hm-hero-word" aria-hidden="true">Everbourne</div>
-    <div class="hm-hero-urn" id="hero-urn"></div>
-    <div class="hm-hero-copy">
-      <h1>Carried, always.</h1>
-      <p>Cremation urns made with quiet care, for the people and companions who stay with us.</p>
+  <!-- The opening film: one full window, with the words at the bottom left.
+       Until there is a real film it plays four slow scenes, one for each design.
+       To show your film, put the file in the assets folder with the name film.mp4.
+       It then plays here by itself; nothing in this file needs changing.
+       More films: film-2.mp4 and film-3.mp4. Each gets a small picture on the right. -->
+  <section class="hm-hero film" id="film" aria-label="Introduction">
+    <div class="film-stage" id="film-stage" aria-hidden="true"></div>
+    <div class="film-shade" aria-hidden="true"></div>
+    <div class="film-copy">
+      <p class="film-label">Cremation urns and keepsakes</p>
+      <h1><span>Made to be</span><span>carried, always</span></h1>
+      <a class="film-btn" href="shop.html"><span>Explore the collection</span><i aria-hidden="true"></i></a>
     </div>
-    <div class="hm-hero-links">
-      <a href="shop.html">View the collection</a>
-      <a href="#guide">Find the right size</a>
+    <div class="film-thumbs" id="film-thumbs" role="group" aria-label="Choose a scene"></div>
+    <div class="film-foot">
+      <button class="film-ic" id="film-sound" type="button" aria-label="Turn sound on" hidden></button>
+      <button class="film-ic" id="film-pause" type="button" aria-label="Pause"></button>
+      <a class="film-scroll" href="#collection"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.500" y="3.500" width="9" height="17" rx="4.500"/><path d="M12 8v3.500M10.300 14.300 12 16l1.700-1.700"/></svg><span>Scroll</span></a>
     </div>
   </section>
 

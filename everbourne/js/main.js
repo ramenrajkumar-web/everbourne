@@ -392,12 +392,163 @@ function cardHTML(p, i = 0) {
   </div>`;
 }
 
+/* ---------- The opening film ----------
+   One full window at the top of the homepage. Until there is a real film it plays
+   four slow scenes, one for each design.
+
+   To show a film: put the file in the assets folder with the name film.mp4.
+   It then plays here by itself. More films: film-2.mp4 and film-3.mp4; each gets
+   a small picture on the right of the window to switch to it. */
+const FILM_FILES = ["assets/film.mp4", "assets/film-2.mp4", "assets/film-3.mp4"];
+const SCENE_SECONDS = 7;
+const FILM_ICON = {
+  pause: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>`,
+  play: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5.500v13l10-6.500z"/></svg>`,
+  soundOff: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4z"/><path d="M16 9.500l4.500 5M20.500 9.500l-4.500 5"/></svg>`,
+  soundOn: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.700 7.700 0 0 1 0 11"/></svg>`,
+};
+
+function initFilm() {
+  const hero = $("#film");
+  const stage = $("#film-stage");
+  const thumbs = $("#film-thumbs");
+  const pauseBtn = $("#film-pause");
+  const soundBtn = $("#film-sound");
+
+  let videos = []; // stays empty while the drawn scenes are playing
+  let index = 0;
+  let userPaused = reducedMotion;
+  let visible = true;
+  let elapsed = 0; // seconds into the current scene
+  let last = 0;
+  let frame = 0;
+
+  stage.innerHTML = DESIGNS.map((d) => `<div class="film-scene" style="--tint:${d.tint}">${urnSVG(d.shape, d.finish)}</div>`).join("");
+  const scenes = $$(".film-scene", stage);
+
+  const count = () => videos.length || scenes.length;
+  const running = () => !userPaused && visible;
+  const setProgress = (p) => hero.style.setProperty("--p", p.toFixed(4));
+
+  const play = (v) => {
+    const started = v.play();
+    // Some phones refuse to start a film by themselves: show the play button instead.
+    if (started) started.catch(() => { if (!userPaused) { userPaused = true; sync(); } });
+  };
+
+  const drawThumbs = () => {
+    thumbs.hidden = videos.length === 1;
+    thumbs.setAttribute("aria-label", videos.length ? "Choose a film" : "Choose a scene");
+    thumbs.innerHTML = videos.length
+      ? videos.map((v, i) => `<button type="button" aria-pressed="false" aria-label="Film ${i + 1}"><video src="${v.dataset.src}#t=1" muted playsinline preload="metadata" tabindex="-1"></video></button>`).join("")
+      : DESIGNS.map((d) => `<button type="button" aria-pressed="false" aria-label="${d.name}" style="--tint:${d.tint}">${urnSVG(d.shape, d.finish)}</button>`).join("");
+  };
+
+  const show = (i) => {
+    index = (i + count()) % count();
+    elapsed = 0;
+    setProgress(0);
+    if (videos.length) {
+      videos.forEach((v, n) => {
+        v.classList.toggle("on", n === index);
+        if (n !== index) return v.pause();
+        v.currentTime = 0;
+        if (running()) play(v);
+      });
+    } else {
+      scenes[index].style.setProperty("--z", 0);
+      scenes.forEach((s, n) => s.classList.toggle("on", n === index));
+    }
+    $$("button", thumbs).forEach((b, n) => b.setAttribute("aria-pressed", String(n === index)));
+  };
+
+  const tick = (now) => {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (videos.length) {
+      const v = videos[index];
+      if (v.duration) setProgress(v.currentTime / v.duration);
+    } else {
+      elapsed += dt;
+      const p = Math.min(1, elapsed / SCENE_SECONDS);
+      setProgress(p);
+      scenes[index].style.setProperty("--z", p.toFixed(4));
+      if (p >= 1) show(index + 1);
+    }
+    frame = running() ? requestAnimationFrame(tick) : 0;
+  };
+
+  // Brings the buttons, the film and the clock in line with "paused or not".
+  function sync() {
+    hero.classList.toggle("is-paused", userPaused);
+    pauseBtn.innerHTML = userPaused ? FILM_ICON.play : FILM_ICON.pause;
+    pauseBtn.setAttribute("aria-label", userPaused ? "Play" : "Pause");
+    const v = videos[index];
+    if (v) running() ? play(v) : v.pause();
+    cancelAnimationFrame(frame);
+    last = performance.now();
+    frame = running() ? requestAnimationFrame(tick) : 0;
+  }
+
+  pauseBtn.addEventListener("click", () => { userPaused = !userPaused; sync(); });
+  soundBtn.addEventListener("click", () => {
+    const muted = !videos[index].muted;
+    videos.forEach((v) => (v.muted = muted));
+    soundBtn.innerHTML = muted ? FILM_ICON.soundOff : FILM_ICON.soundOn;
+    soundBtn.setAttribute("aria-label", muted ? "Turn sound on" : "Turn sound off");
+  });
+  thumbs.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (b) show($$("button", thumbs).indexOf(b));
+  });
+  // Rest while the window is scrolled out of view.
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, { threshold: 0.12 }).observe(hero);
+
+  soundBtn.innerHTML = FILM_ICON.soundOff;
+  drawThumbs();
+  show(0);
+  sync();
+
+  // Look for real films by name. If the first one is there, it takes over from the scenes.
+  const load = (src, first) => new Promise((done) => {
+    const v = document.createElement("video");
+    v.className = "film-video";
+    v.muted = true;
+    v.playsInline = true;
+    v.setAttribute("muted", "");
+    v.setAttribute("playsinline", "");
+    v.preload = first ? "auto" : "metadata";
+    v.dataset.src = src;
+    v.addEventListener("loadedmetadata", () => done(v), { once: true });
+    v.addEventListener("error", () => done(null), { once: true });
+    v.src = src;
+  });
+  (async () => {
+    const found = [];
+    for (const src of FILM_FILES) {
+      const v = await load(src, !found.length);
+      if (!v) break;
+      found.push(v);
+    }
+    if (!found.length) return;
+    found.forEach((v) => {
+      v.loop = found.length === 1;
+      v.addEventListener("ended", () => show(index + 1));
+      stage.appendChild(v);
+    });
+    videos = found;
+    hero.classList.add("has-film");
+    soundBtn.hidden = false;
+    drawThumbs();
+    setTimeout(() => { show(0); sync(); }, 40);
+    setTimeout(() => scenes.forEach((s) => s.remove()), 1800);
+  })();
+}
+
 /* ---------- Home ---------- */
 function initHome() {
-  const heroUrn = $("#hero-urn");
-  if (!heroUrn) return;
-  const feature = PRODUCTS[0];
-  heroUrn.innerHTML = urnSVG(feature.shape, feature.finish);
+  if (!$("#film")) return;
+  initFilm();
 
   // The large panels. Each shows a drawing until there are photographs or films.
   const art = (id) => artSVG(productById(id));

@@ -1520,3 +1520,88 @@ body { font-size: 16.5px; line-height: 1.6; }
 @media (prefers-reduced-motion: reduce) {
   .hm-hero::before, .hm-hero-urn svg, .hm-inset-art .urn { animation: none; }
 }
+
+/* =====================================================================
+   Version 14 — the opening film window (after the JSW Motors opening):
+   one full window of film, two lines of words and a button at the bottom
+   left, small pictures on the right to change film, sound and pause, and
+   a "Scroll" cue. Until there is a film, four slow drawn scenes play.
+   ===================================================================== */
+.hm-hero.film { height: 100svh; min-height: 560px; max-height: none; background: #10120e; }
+.hm-hero.film::before { display: none; }
+
+/* The picture */
+.film-stage, .film-shade, .film-scene, .film-video { position: absolute; inset: 0; }
+.film-scene { display: grid; place-items: center; opacity: 0; transition: opacity 1.5s var(--soft); background: radial-gradient(54% 62% at 56% 50%, #4a5343 0%, #2a3127 44%, #10120e 100%); }
+@supports (background: color-mix(in srgb, red, blue)) {
+  .film-scene { background: radial-gradient(54% 62% at 56% 50%, color-mix(in srgb, var(--tint) 40%, #272b23) 0%, color-mix(in srgb, var(--tint) 12%, #1c2019) 42%, #0e100c 100%); }
+}
+.film-scene.on { opacity: 1; }
+.film-scene .urn { width: auto; height: min(56svh, 44vw); translate: 6vw -3svh; transform: scale(calc(1 + var(--z, 0) * 0.07)); filter: drop-shadow(0 34px 44px rgba(0, 0, 0, 0.42)); will-change: transform; }
+.film-video { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.4s var(--soft); }
+.film-video.on { opacity: 1; }
+.film-shade { pointer-events: none; background: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0) 24%, rgba(0, 0, 0, 0) 46%, rgba(0, 0, 0, 0.64) 100%); }
+
+/* The words */
+.film-copy { position: absolute; left: var(--pad); right: var(--pad); bottom: clamp(28px, 5.5vh, 60px); pointer-events: none; }
+.film-copy > * { pointer-events: auto; }
+.film-label { margin: 0 0 16px; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.72; }
+.film-copy h1 { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 4.3vw, 64px); line-height: 1.1; letter-spacing: 0.01em; text-transform: uppercase; }
+.film-copy h1 span { display: block; }
+.film-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 64px; min-width: 286px; margin-top: clamp(22px, 3.2vh, 34px); padding: 19px 22px 18px; border-radius: 5px; background: #fbfaf5; color: var(--ink); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; transition: background 0.35s var(--soft), scale 0.25s var(--soft); }
+.film-btn i { position: relative; width: 12px; height: 12px; transition: rotate 0.5s var(--soft); }
+.film-btn i::before, .film-btn i::after { content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: 1px; background: currentColor; }
+.film-btn i::after { rotate: 90deg; }
+.film-btn:hover { background: #fff; }
+.film-btn:hover i { rotate: 90deg; }
+.film-btn:active { scale: 0.98; }
+
+/* Small pictures on the right: one for each film or scene */
+.film-thumbs { position: absolute; right: var(--pad); top: 50%; translate: 0 -50%; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; background: rgba(12, 13, 10, 0.5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.film-thumbs[hidden] { display: none; }
+.film-thumbs button { position: relative; display: grid; place-items: center; width: 46px; aspect-ratio: 1; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--tint, #2a2d26); cursor: pointer; opacity: 0.5; box-shadow: inset 0 0 0 1px transparent; transition: opacity 0.4s var(--soft), box-shadow 0.4s var(--soft), scale 0.25s var(--soft); }
+.film-thumbs button .urn { width: auto; height: 62%; }
+.film-thumbs button video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.film-thumbs button:hover { opacity: 0.85; }
+.film-thumbs button:active { scale: 0.94; }
+.film-thumbs button[aria-pressed="true"] { opacity: 1; box-shadow: inset 0 0 0 1.5px #fbfaf5; }
+.film-thumbs button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #fbfaf5; transform: scaleX(0); transform-origin: left; }
+.film-thumbs button[aria-pressed="true"]::after { transform: scaleX(var(--p, 0)); }
+.film.has-film .film-thumbs button[aria-pressed="true"]::after { background: #fbfaf5; }
+
+/* Sound, pause and the scroll cue */
+.film-foot { position: absolute; right: var(--pad); bottom: clamp(28px, 5.5vh, 60px); display: flex; align-items: center; gap: 8px; }
+.film-ic, .film-scroll { display: inline-flex; align-items: center; justify-content: center; height: 40px; border: 0; border-radius: 9px; background: rgba(12, 13, 10, 0.5); color: #fbfaf5; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); cursor: pointer; transition: background 0.3s var(--soft), scale 0.25s var(--soft); }
+.film-ic { width: 40px; padding: 0; }
+.film-ic[hidden] { display: none; }
+.film-ic svg, .film-scroll svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.film-scroll { gap: 10px; padding: 0 16px 0 12px; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; }
+.film-scroll svg path { animation: filmNudge 2.2s var(--soft) infinite; }
+.film-ic:hover, .film-scroll:hover { background: rgba(12, 13, 10, 0.72); }
+.film-ic:active, .film-scroll:active { scale: 0.95; }
+@keyframes filmNudge { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(1.5px); } }
+
+/* The words and controls arrive once the page has opened */
+.js .film-copy > *, .js .film-thumbs, .js .film-foot { transition: opacity 1.2s var(--soft), transform 1.2s var(--soft), filter 1.2s var(--soft), background 0.35s var(--soft), scale 0.25s var(--soft); }
+.js body:not(.ready) .film-copy > *, .js body:not(.ready) .film-foot { opacity: 0; transform: translateY(16px); filter: blur(10px); }
+.js body:not(.ready) .film-thumbs { opacity: 0; filter: blur(10px); }
+.js .film-copy h1 { transition-delay: 0.12s; }
+.js .film-copy .film-btn { transition-delay: 0.24s, 0.24s, 0.24s, 0s, 0s; }
+.js .film-thumbs, .js .film-foot { transition-delay: 0.4s; }
+
+@media (max-width: 760px) {
+  .hm-hero.film { height: 100svh; min-height: 520px; }
+  .film-scene .urn { height: min(42svh, 74vw); translate: 0 -11svh; }
+  .film-copy { bottom: 26px; }
+  .film-label { margin-bottom: 12px; font-size: 10px; }
+  .film-btn { min-width: 0; gap: 32px; padding: 17px 18px 16px; font-size: 11.5px; letter-spacing: 0.14em; }
+  .film-foot { top: 76px; bottom: auto; gap: 6px; }
+  .film-ic { width: 36px; height: 36px; border-radius: 8px; }
+  .film-scroll { display: none; }
+  .film-thumbs { padding: 5px; gap: 5px; border-radius: 10px; }
+  .film-thumbs button { width: 38px; border-radius: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-scroll svg path { animation: none; }
+  .film-scene, .film-video { transition: none; }
+}
