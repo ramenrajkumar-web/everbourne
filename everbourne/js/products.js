@@ -336,9 +336,14 @@ function photoSVG(p, ph) {
   const [l, t, r, b] = ph.box;
   const one = p.layout.length === 1;
   const [cx, base, sc] = one ? p.layout[0] : [100, 232, 1];
-  const k = Math.min((196 * sc) / (b - t), one ? Infinity : 184 / (r - l)); // picture pixels to frame units
+  // A photograph fills more of the frame than a drawing does (PHOTO_TALL of its 250 units),
+  // because a real piece looks small at the size of the drawings. Raise or lower the two
+  // numbers together to make every photograph larger or smaller: the frame is 250 tall.
+  const PHOTO_TALL = 232; // how tall the piece stands in the frame
+  const PHOTO_DROP = 8; // how far below the drawings' floor it stands, to make room
+  const k = Math.min((PHOTO_TALL * sc) / (b - t), one ? Infinity : 184 / (r - l)); // picture pixels to frame units
   const x = cx - ((l + r) / 2) * k;
-  const y = base - 2 * sc - b * k;
+  const y = base + PHOTO_DROP * sc - b * k;
   const n = (v) => +v.toFixed(2);
   const [W, H] = [ph.w * k, ph.h * k];
   // The sides of the picture fade out beside the piece, so a shadow that runs to the

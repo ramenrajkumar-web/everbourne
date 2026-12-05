@@ -2070,3 +2070,10 @@ a:hover > * > .go svg { translate: 1px -1px; }
 .hm-inset-art .urn { filter: drop-shadow(0 26px 24px rgba(70, 58, 36, 0.2)); }
 .hm-inset-thumbs { position: relative; }
 .hm-inset-thumbs button { background: rgba(255, 253, 247, 0.7); }
+
+/* =====================================================================
+   Version 23 — Photographs of products (see PHOTOS in js/products.js)
+   stand a little larger than the drawings they replace, everywhere.
+   Change the one number below to make every photograph larger or smaller.
+   ===================================================================== */
+svg.urn.photo { scale: 1.12; }
