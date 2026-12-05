@@ -1705,13 +1705,20 @@ body { font-size: 16.5px; line-height: 1.6; }
   .film-word.a { top: 84px; }
   .film-copy { right: var(--pad); bottom: calc(var(--edge) + var(--fw) * 0.74 + clamp(18px, 3vh, 30px)); max-width: 30em; }
 }
-/* Phone: the name is not kept on the picture. It appears in the opening, in the middle
-   of the dark screen, and fades away as the film opens. After that the picture is clear:
-   the header with our mark above, the line of words and the buttons in one row below. */
+/* Phone: the name is not kept on the picture. The opening is the same as on a computer:
+   the name appears in the middle, its halves slide apart and travel to the top left and
+   the bottom right as the film opens. There they rest for a moment, then fade away.
+   Only after that do the line of words and the buttons come in, in one row at the bottom,
+   so nothing ever lies over the name. On a later visit, with no opening, there is no name. */
 @media (max-width: 760px) {
-  .hm-hero.film { --fw: 11.8vw; --edge: 22px; }
+  .hm-hero.film { --fw: 17.4vw; --edge: 22px; }
+  .film-word.a { top: 72px; }
   .hm-hero.film .film-word { visibility: hidden; }
   .js body.film-intro .hm-hero.film .film-word { visibility: visible; }
+  .js body.film-done .hm-hero.film .film-word { animation: filmNameOut 1s var(--soft) 1.2s both; }
+  .js body.film-done .film-copy h1 { transition-delay: 1.9s; }
+  .js body.film-done .film-copy .film-btn { transition-delay: 2.02s, 2.02s, 2.02s, 0s, 0s; }
+  .js body.film-done .film-foot { transition-delay: 2.14s; }
   .film-copy { bottom: var(--edge); max-width: 19.5em; }
   .film-copy h1 { font-size: 17px; }
   .film-btn { gap: 10px; padding: 12px 13px 11px; font-size: 10.5px; }
@@ -1719,6 +1726,7 @@ body { font-size: 16.5px; line-height: 1.6; }
   .film-side { top: auto; bottom: calc(var(--edge) + 2px); translate: none; flex-direction: row; gap: 6px; }
   .film-side .film-foot { flex-direction: row; }
 }
+@keyframes filmNameOut { from { opacity: 1; visibility: visible; } to { opacity: 0; visibility: hidden; } }
 
 /* ---- The opening ---- */
 .js body.film-intro::after { opacity: 0; transition: none; }
@@ -1735,9 +1743,8 @@ body { font-size: 16.5px; line-height: 1.6; }
 .js body.film-intro.film-part .film-word { transition: transform 0.55s cubic-bezier(0.65, 0, 0.25, 1); }
 .js body.film-intro.film-go .film-word { transform: none; transition: transform 1.15s cubic-bezier(0.7, 0, 0.15, 1); }
 @media (max-width: 760px) {
-  /* On a phone the halves do not travel to the corners: as the film opens between
-     them they drift a little further apart and fade away */
-  .js body.film-intro.film-go .film-word { transform: translate(calc(var(--tx, 0px) + var(--px, 0px) * 2.6), var(--ty, 0px)) scale(var(--sc, 1)); opacity: 0; transition: transform 1.3s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.85s var(--soft) 0.1s; }
+  /* On a phone the halves travel with the opening shape, not ahead of it */
+  .js body.film-intro.film-go .film-word { transition: transform 1.4s cubic-bezier(0.8, 0, 0.2, 1) 0.1s; }
 }
 .film-intro .film-word span { opacity: 0; }
 .film-intro.film-type .film-word span { animation: filmLetter 0.62s var(--soft) both; animation-delay: calc(var(--i) * 80ms); }
