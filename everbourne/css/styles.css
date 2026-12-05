@@ -2080,6 +2080,8 @@ svg.urn.photo { scale: 1.12; }
   svg.urn.photo { scale: 1.38; }
   /* In the tall cards the photograph stands a little higher, clear of the words under it */
   .pcard svg.urn.photo { top: 39%; }
+  /* In the Urns tile the photograph grows upward, so it stays clear of the words under it */
+  .hm-tile svg.urn.photo { transform-origin: 50% 100%; }
   /* The cards in the moving band already crop their picture: no more there */
   .ev-art svg.urn.photo { scale: 1.12; }
 }
