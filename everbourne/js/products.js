@@ -156,8 +156,22 @@ const NEW_ARRIVALS = ["teardrop-urn", "monar-urn", "tasty-1-1", "classic-1-4", "
            It shows underlined on their card and opens that piece. Use "" for none.
    Example, one customer per line, between the square brackets:
      { words: "Their words go here.", name: "Sarah M.", place: "Ohio", bought: "classic-urn" },
-   To see how the section looks before you have any, open  index.html?reviews=preview  */
+   Until you have any, the SAMPLE reviews just below are shown in their place.  */
 const REVIEWS = [];
+
+/* SAMPLE reviews: made up, only so the section can be seen while the site is being built.
+   They show with a small line under them that says they are samples, and they stop
+   showing by themselves as soon as REVIEWS above has a real one in it.
+   BEFORE THE SITE GOES LIVE: put real ones into REVIEWS, or change true to false on
+   the next line (the section then stays hidden until you have real ones). */
+const SHOW_SAMPLE_REVIEWS = true;
+const SAMPLE_REVIEWS = [
+  { words: "It is more beautiful in person than in the pictures. Dad would have liked how simple it is.", name: "Margaret H.", place: "Ohio", bought: "classic-urn" },
+  { words: "We each wanted to keep a little of Mom close. The keepsakes let all four of us do that.", name: "Daniel R.", place: "Texas", bought: "classic-4" },
+  { words: "So carefully packed, and lovelier than I expected. One less thing to worry about in a hard week.", name: "Priya S.", place: "New Jersey", bought: "teardrop-urn" },
+  { words: "Seeing his name on it made it feel like his.", name: "Laura B.", place: "Oregon", bought: "monar-urn" },
+  { words: "The urn stays at home with me, and my sister has the small one. It was exactly what we needed.", name: "Anthony M.", place: "Florida", bought: "tasty-1-1" },
+];
 
 /* ---------- Menus and collections ----------
 

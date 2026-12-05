@@ -161,8 +161,9 @@
        One customer's words in large letters, an arrow on each side, and a row of small
        cards under it, one for each customer. Choosing a card shows that customer's words.
        The underlined line on a card opens the piece they chose.
-       The words are listed in js/products.js (look for REVIEWS). While that list is empty
-       this whole section stays hidden. To see it with samples: index.html?reviews=preview -->
+       The words are listed in js/products.js (look for REVIEWS). While that list is empty,
+       the made-up SAMPLE_REVIEWS from the same file are shown, with a line that says so.
+       Replace them with real ones before the site goes live. -->
   <section class="hm-words" id="words" aria-label="In their words" hidden>
     <div class="rv-back" id="rv-back" aria-hidden="true"></div>
     <div class="rv-stage">
@@ -173,7 +174,7 @@
       <button class="rv-nav next" id="rv-next" type="button" aria-label="Next" data-cursor><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
     </div>
     <ul class="rv-cards" id="rv-cards"></ul>
-    <p class="rv-sample" id="rv-sample" hidden>Sample view. These lines are placeholders, not real reviews.</p>
+    <p class="rv-sample" id="rv-sample" hidden>Sample reviews, shown while the site is being built.</p>
   </section>
 
   <!-- Personalization: a dark band with one picture set into it. The small pictures change it. -->

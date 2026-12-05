@@ -623,21 +623,17 @@ function initNew() {
 /* In their words (after the reviews block on firstchair.app): one customer's words in
    large letters, an arrow on each side, and a row of cards under it. Choosing a card,
    pressing an arrow or (on a phone) sliding the cards shows another customer's words.
-   The words come from REVIEWS in js/products.js. With none, the section stays hidden.
-   index.html?reviews=preview shows it with samples that say plainly that they are samples. */
-const REVIEW_SAMPLES = [
-  { words: "This is a sample. A customer's own words will stand here, in large letters.", name: "Customer One", place: "State", bought: "classic-urn" },
-  { words: "A second sample, a little longer, to show how two or three lines of someone's words sit in the middle of the page.", name: "Customer Two", place: "State", bought: "teardrop-1-1" },
-  { words: "Sample three: a short line.", name: "Customer Three", place: "", bought: "monar-keepsake" },
-  { words: "Sample four. The underlined line on each card opens the piece that customer chose.", name: "Customer Four", place: "State", bought: "tasty-1-4" },
-  { words: "Sample five. Replace these with real words in js/products.js.", name: "Customer Five", place: "State", bought: "" },
-];
+   The words come from REVIEWS in js/products.js. While that list is empty, the made-up
+   SAMPLE_REVIEWS are shown, with a line under them that says plainly that they are samples
+   (switch: SHOW_SAMPLE_REVIEWS). With neither, the section stays hidden. */
 function initReviews() {
   const sec = $("#words");
   if (!sec) return;
-  const sample = new URLSearchParams(location.search).get("reviews") === "preview";
-  const real = (typeof REVIEWS === "undefined" ? [] : REVIEWS).filter((r) => r && r.words && r.name);
-  const list = real.length ? real : sample ? REVIEW_SAMPLES : [];
+  const ok = (r) => r && r.words && r.name;
+  const real = (typeof REVIEWS === "undefined" ? [] : REVIEWS).filter(ok);
+  // The made-up samples: only while there are no real ones and the switch in products.js is on
+  const samples = typeof SAMPLE_REVIEWS !== "undefined" && typeof SHOW_SAMPLE_REVIEWS !== "undefined" && SHOW_SAMPLE_REVIEWS ? SAMPLE_REVIEWS.filter(ok) : [];
+  const list = real.length ? real : samples;
   if (!list.length) return; // nothing to show: the section stays hidden
   sec.hidden = false;
   sec.classList.toggle("single", list.length < 2);

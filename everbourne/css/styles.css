@@ -1705,14 +1705,21 @@ body { font-size: 16.5px; line-height: 1.6; }
   .film-word.a { top: 84px; }
   .film-copy { right: var(--pad); bottom: calc(var(--edge) + var(--fw) * 0.74 + clamp(18px, 3vh, 30px)); max-width: 30em; }
 }
+/* Phone, kept calm (as on the Casa Momo phone page): the two halves of the name are
+   small. EVER stands in the top row, beside the menu button, in place of the small
+   mark, so the name is there once and not twice. BOURNE stands in the bottom right
+   corner, under the line of words and the button. The sound and pause buttons sit in
+   the same row as the button, not in the middle of the picture. */
 @media (max-width: 760px) {
-  .hm-hero.film { --fw: 17.4vw; --edge: 22px; }
-  .film-word.a { top: 72px; }
-  .film-copy { max-width: 19.5em; }
+  .hm-hero.film { --fw: 11.8vw; --edge: 22px; --row: calc(var(--edge) + var(--fw) * 0.74 + 22px); }
+  .film-word.a { left: 52px; top: calc(31px - var(--fw) * 0.37); }
+  .home:not(.scrolled) .site-header.on-dark .brand { visibility: hidden; }
+  .film-copy { bottom: var(--row); max-width: 19.5em; }
   .film-copy h1 { font-size: 17px; }
-  .film-btn { gap: 10px; padding: 13px 14px 12px; font-size: 11px; }
+  .film-btn { gap: 10px; padding: 12px 13px 11px; font-size: 10.5px; }
   .film-scene .urn { height: min(38svh, 70vw); translate: 0 -7svh; }
-  .film-side { gap: 6px; }
+  .film-side { top: auto; bottom: calc(var(--row) + 2px); translate: none; flex-direction: row; gap: 6px; }
+  .film-side .film-foot { flex-direction: row; }
 }
 
 /* ---- The opening ---- */
