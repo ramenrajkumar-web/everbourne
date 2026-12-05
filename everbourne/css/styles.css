@@ -1630,13 +1630,16 @@ body { font-size: 16.5px; line-height: 1.6; }
 @keyframes filmHeadIn { from { opacity: 0; } to { opacity: 1; } }
 
 /* The two captions beside the small window */
-.film-cap { position: absolute; top: 50%; translate: 0 -50%; margin: 0; font-family: var(--display); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; color: var(--ink); opacity: 0; animation: focusIn 0.9s var(--soft) 0.3s forwards; }
+.film-cap { position: absolute; top: 50%; translate: 0 -50%; margin: 0; font-family: var(--display); font-size: clamp(16px, 1.5vw, 23px); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; color: var(--ink); opacity: 0; animation: focusIn 0.9s var(--soft) 0.3s forwards; }
 .film-cap.l { left: var(--pad); }
 .film-cap.r { right: var(--pad); animation-delay: 0.65s; }
 
-@media (max-width: 760px) {
-  /* Phone: the captions sit above and below the window */
-  .film-cap { left: 0; right: 0; text-align: center; font-size: 11px; }
-  .film-cap.l { top: calc(50% - 18svh - 30px); }
-  .film-cap.r { top: calc(50% + 18svh + 30px); }
+@media (max-width: 1000px) {
+  /* Phone and tablet: the captions sit above and below the window */
+  .film-cap { left: 0; right: 0; text-align: center; font-size: 16px; }
+  .film-cap.l { top: calc(50% - var(--s0, 0.36) * 50svh - 34px); }
+  .film-cap.r { top: calc(50% + var(--s0, 0.36) * 50svh + 34px); }
+}
+@media (max-width: 380px) {
+  .film-cap { font-size: 14.5px; letter-spacing: 0.08em; }
 }

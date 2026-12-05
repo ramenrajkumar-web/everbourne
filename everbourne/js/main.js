@@ -1098,6 +1098,7 @@ function filmIntro(ready) {
     "afterbegin",
     `<p class="film-cap l" aria-hidden="true">Cremation urns and keepsakes</p><p class="film-cap r" aria-hidden="true">Carried, always</p>`
   );
+  hero.style.setProperty("--s0", s0);
   set(s0, CORNER);
 
   let readied = false;
