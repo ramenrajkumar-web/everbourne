@@ -773,58 +773,27 @@ function initReviews() {
   } else begin();
 }
 
-/* Three more blocks on the home page: the words beside a picture (#open), the four
-   "Who are you remembering?" cards (#who) and how personalization works (#their-name). */
+/* "Who are you remembering?" on the home page: four tall picture cards, light ones,
+   each opening one part of the shop. A photograph named who-<name>.jpg in the assets
+   folder covers the drawing by itself. */
 function initMore() {
+  const grid = $("#who-grid");
+  if (!grid) return;
   // Words drawn on an urn, to show personalization. The name is only an example.
   const engraved = (svg) => `<span class="engr-art">${svg}<span class="engr" aria-hidden="true"><i>In loving memory</i><b>Eleanor Hayes</b><small>1941 &ndash; 2024</small></span></span>`;
-  const photo = (name) => `<img class="op-photo" src="assets/${name}.jpg" alt="" loading="lazy" onload="this.classList.add('on')" onerror="this.remove()">`;
-
-  // 1. The picture: three pieces standing together. Under it, one best seller and one customer's line.
-  const pane = $("#op-pane");
-  if (pane) {
-    const p = productById(BEST_SELLERS[0]) || PRODUCTS[0];
-    const scene = `<svg class="urn" viewBox="0 0 200 250" role="img" aria-label="An urn, a second urn and a keepsake">${urnPiece("tapered", "bronze", 160, 226, 0.66)}${urnPiece(p.shape, p.finish, 92, 232, 0.9)}${urnPiece("teardrop", "sage", 27, 238, 0.33)}</svg>`;
-    pane.innerHTML = scene + photo("open");
-    const chip = $("#op-chip");
-    chip.href = pane.href = `product.html?id=${p.id}`;
-    pane.setAttribute("aria-label", p.name);
-    chip.style.setProperty("--tint", p.tint || "#e3dfd2");
-    chip.innerHTML = `<span class="op-thumb">${artSVG(p)}</span><span class="op-name"><b>${esc(p.name)}</b><small>${money(p.price)} &middot; ${esc(p.sub || "")}</small></span>${GO_ICON}`;
-
-    // One customer's line: a real one if there is any, otherwise a sample, marked as a sample
-    const ok = (r) => r && r.words && r.name;
-    const real = (typeof REVIEWS === "undefined" ? [] : REVIEWS).filter(ok);
-    const samples = typeof SAMPLE_REVIEWS !== "undefined" && typeof SHOW_SAMPLE_REVIEWS !== "undefined" && SHOW_SAMPLE_REVIEWS ? SAMPLE_REVIEWS.filter(ok) : [];
-    const list = real.length ? real : samples;
-    const said = $("#op-said");
-    if (list.length) {
-      const r = list.slice().sort((a, b) => a.words.length - b.words.length)[0]; // the shortest reads best here
-      said.innerHTML = `<q>${esc(r.words.trim().replace(/^["“”]+|["“”]+$/g, ""))}</q><span>${esc(r.name)}${real.length ? "" : " &middot; sample review"}</span>`;
-      said.hidden = false;
-    } else $("#op-bar").classList.add("alone");
-  }
-
-  // 2. Who are you remembering?
-  const grid = $("#who-grid");
-  if (grid) {
-    const paw = `<span class="who-paw" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="5.600" cy="10.400" rx="2" ry="2.600"/><ellipse cx="9.800" cy="6.400" rx="2" ry="2.700"/><ellipse cx="14.400" cy="6.400" rx="2" ry="2.700"/><ellipse cx="18.500" cy="10.400" rx="2" ry="2.600"/><path d="M12.100 11.600c-3 0-5.200 3-5.200 5.200 0 1.600 1.200 2.300 2.600 2.300 1 0 1.700-.500 2.600-.500s1.600.500 2.600.500c1.400 0 2.600-.700 2.600-2.300 0-2.200-2.200-5.200-5.200-5.200z"/></svg></span>`;
-    const art = (id) => artSVG(productById(id));
-    const cards = [
-      { id: "loved", name: "For someone dear", line: "A full-size urn, for all of the ashes", href: "shop.html?cat=urn", tint: "#E3DFD2", art: art("classic-urn") },
-      { id: "pet", name: "For a pet", line: "Dogs, cats and every faithful friend", href: collectionLink("Pet Urns"), tint: "#E2D8C8", art: art("tasty-urn") + paw },
-      { id: "share", name: "Keepsakes and sets", line: "When a family shares the ashes", href: "shop.html?cat=keepsake", tint: "#D9DCE0", art: art("monar-1-4") },
-      { id: "name", name: "Made personal", line: "Their name, a date or a few words", href: "#their-name", tint: "#DCE0D5", art: engraved(urnSVG("classic", "pearl")) },
-    ];
-    grid.innerHTML = cards.map((c) => `<a class="who-card" href="${c.href}" data-cursor>
-        <span class="who-art" style="--tint:${c.tint}">${c.art}${photo("who-" + c.id)}</span>
-        <span class="who-cap"><b>${c.name}</b><small>${c.line}</small>${GO_ICON}</span>
-      </a>`).join("");
-  }
-
-  // 3. How personalization works: an urn with an example of the words on it
-  const st = $("#st-pane");
-  if (st) st.innerHTML = engraved(urnSVG("classic", "pearl"));
+  const paw = `<span class="who-paw" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="5.600" cy="10.400" rx="2" ry="2.600"/><ellipse cx="9.800" cy="6.400" rx="2" ry="2.700"/><ellipse cx="14.400" cy="6.400" rx="2" ry="2.700"/><ellipse cx="18.500" cy="10.400" rx="2" ry="2.600"/><path d="M12.100 11.600c-3 0-5.200 3-5.200 5.200 0 1.600 1.200 2.300 2.600 2.300 1 0 1.700-.500 2.600-.500s1.600.500 2.600.500c1.400 0 2.600-.700 2.600-2.300 0-2.200-2.200-5.200-5.200-5.200z"/></svg></span>`;
+  const art = (id) => artSVG(productById(id));
+  const cards = [
+    { id: "loved", name: "For someone dear", line: "A full-size urn, for all of the ashes", href: "shop.html?cat=urn", tint: "#E3DFD2", art: art("classic-urn") },
+    { id: "pet", name: "For a pet", line: "Dogs, cats and every faithful friend", href: collectionLink("Pet Urns"), tint: "#E2D8C8", art: art("tasty-urn") + paw },
+    { id: "share", name: "Keepsakes and sets", line: "When a family shares the ashes", href: "shop.html?cat=keepsake", tint: "#D9DCE0", art: art("monar-1-4") },
+    { id: "name", name: "Made personal", line: "Their name, a date or a few words", href: "#personal", tint: "#DCE0D5", art: engraved(urnSVG("classic", "pearl")) },
+  ];
+  grid.innerHTML = cards.map((c) => `<a class="pcard light" href="${c.href}" style="--tint:${c.tint}" data-cursor>
+      ${c.art}
+      <img class="pc-photo" src="assets/who-${c.id}.jpg" alt="" loading="lazy" onload="this.classList.add('on')" onerror="this.remove()">
+      <span class="pc-cap"><b>${c.name}</b><small>${c.line}</small>${GO_ICON}</span>
+    </a>`).join("");
 }
 
 // The small arrow on the picture cards.
