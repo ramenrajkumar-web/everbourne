@@ -886,6 +886,7 @@ function initHome() {
   const showDesign = (id) => {
     inset.innerHTML = art(`${id}-urn`);
     inset.href = `product.html?id=${id}-urn`;
+    inset.parentElement.style.setProperty("--tint", (DESIGNS.find((d) => d.id === id) || {}).tint || "#e3dfd2"); // the light behind it
     $$("button", thumbs).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.design === id)));
   };
   thumbs.addEventListener("click", (e) => {
