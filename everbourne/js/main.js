@@ -566,9 +566,11 @@ function initFilm() {
 
 /* ---------- Home ---------- */
 /* New arrivals. On a computer: a row of pieces, each opening its page.
-   On a phone: one large picture with small pictures under it. Touching a small picture
-   shows that piece large; touching the large picture, or the small picture of the piece
-   already showing, opens its page. The large pictures can also be swiped. */
+   On a phone (after the Christian Louboutin block): one large picture, and under it a
+   strip of small pictures that slides sideways over a short line that stays in the
+   middle. The piece standing over the line is the one shown large, so the large picture
+   changes as the strip is dragged. Touching another small picture slides it to the line;
+   touching the large picture, or the small picture already over the line, opens its page. */
 function initNew() {
   const row = $("#na-row");
   const view = $("#na-view");
@@ -581,45 +583,40 @@ function initNew() {
   const href = (p) => `product.html?id=${p.id}`;
   row.style.setProperty("--n", items.length);
   row.innerHTML = items.map((p) => `<li><a href="${href(p)}" aria-label="${esc(p.name)}" data-cursor>${artSVG(p)}<span>${esc(p.name)}</span></a></li>`).join("");
-  view.innerHTML = items.map((p) => `<a href="${href(p)}" aria-label="${esc(p.name)}">${artSVG(p)}<span>${esc(p.name)}</span></a>`).join("");
+  view.innerHTML = items.map((p) => `<a href="${href(p)}" aria-label="${esc(p.name)}">${artSVG(p)}</a>`).join("");
 
   const phone = matchMedia("(max-width: 760px)");
   const thumbs = $$("li", row);
-  let active = -1;
-  const mark = (i) => {
-    if (i === active || !thumbs[i]) return;
-    active = i;
+  const slides = $$("a", view);
+  const step = () => thumbs[0].offsetWidth || 1; // the width of one small picture
+  const over = () => Math.max(0, Math.min(items.length - 1, Math.round(row.scrollLeft / step()))); // the one over the line
+  let shown = -1;
+  const show = (i) => {
+    if (i === shown) return;
+    shown = i;
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
     thumbs.forEach((t, k) => t.classList.toggle("on", k === i));
-    const t = thumbs[i];
-    row.style.setProperty("--x", `${t.offsetLeft}px`);
-    row.style.setProperty("--w", `${t.offsetWidth}px`);
-    // Keep the small picture in sight without moving the page
-    const left = t.offsetLeft - (row.clientWidth - t.offsetWidth) / 2;
-    row.scrollLeft = Math.max(0, left);
   };
+  row.addEventListener("scroll", () => phone.matches && show(over()), { passive: true });
+  let settle = 0;
   row.addEventListener("click", (e) => {
     const li = e.target.closest("li");
     if (!li || !phone.matches) return;
     const i = thumbs.indexOf(li);
-    if (i === active) return; // already showing: the link opens its page
+    if (i === over()) return; // already over the line: the link opens its page
     e.preventDefault();
-    mark(i);
-    view.scrollTo({ left: i * view.clientWidth, behavior: reducedMotion ? "auto" : "smooth" });
+    const left = i * step();
+    row.scrollTo({ left, behavior: reducedMotion ? "auto" : "smooth" });
+    // If the browser did not glide there, go there anyway
+    clearTimeout(settle);
+    settle = setTimeout(() => {
+      if (over() !== i) row.scrollLeft = left;
+      show(over());
+    }, 900);
   });
-  // Swiping the large picture moves the mark under the small ones
-  let wait = 0;
-  view.addEventListener("scroll", () => {
-    clearTimeout(wait);
-    wait = setTimeout(() => {
-      if (view.clientWidth) mark(Math.round(view.scrollLeft / view.clientWidth));
-    }, 90);
-  }, { passive: true });
-  const reset = () => {
-    active = -1;
-    if (phone.matches) mark(view.clientWidth ? Math.round(view.scrollLeft / view.clientWidth) : 0);
-  };
+  const reset = () => show(phone.matches ? over() : 0);
   phone.addEventListener ? phone.addEventListener("change", reset) : phone.addListener(reset);
-  addEventListener("resize", () => phone.matches && reset());
+  addEventListener("resize", reset);
   reset();
 }
 

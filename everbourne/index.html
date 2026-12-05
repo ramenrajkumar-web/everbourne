@@ -114,13 +114,15 @@
   </section>
 
   <!-- New arrivals: a clean row of five pieces on white, with a few words under it.
-       On a phone: one large picture with small pictures under it. Touching a small
-       picture shows that piece large; touching the large picture, or the small picture
-       of the piece already showing, opens its page.
+       On a phone: one large picture, and under it a strip of small pictures that slides
+       sideways over a short line. The piece standing over the line is the one shown large.
+       Touching another small picture slides it to the line; touching the large picture,
+       or the small picture already over the line, opens its page.
        The five pieces are listed in js/products.js (look for NEW_ARRIVALS). -->
   <section class="hm-new" id="new" aria-label="New arrivals">
     <div class="na-view" id="na-view"></div>
     <ul class="na-row" id="na-row"></ul>
+    <span class="na-line" aria-hidden="true"></span>
     <div class="na-text reveal">
       <p class="na-label">New arrivals</p>
       <h2>The latest pieces</h2>

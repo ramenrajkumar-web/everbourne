@@ -1846,11 +1846,11 @@ a:hover > * > .go svg { translate: 1px -1px; }
    Version 19 — New arrivals (after the "Latest creations" block on the
    Christian Louboutin site): a clean row of pieces on white with a small
    line, a title and an outlined button under it. On a phone: one large
-   picture, small pictures under it to choose from.
+   picture, and a strip of small pictures that slides over a short line.
    ===================================================================== */
 .hm-new { padding-block: clamp(64px, 8.5vw, 130px) clamp(60px, 7.5vw, 116px); background: #fff; color: var(--ink); }
 .hm-new[hidden] { display: none; }
-.na-view { display: none; }
+.na-view, .na-line { display: none; }
 
 /* The row */
 .na-row { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: clamp(8px, 1.6vw, 28px); max-width: 1560px; margin: 0 auto; padding: 0 var(--pad); list-style: none; }
@@ -1868,30 +1868,30 @@ a:hover > * > .go svg { translate: 1px -1px; }
 .na-btn:hover { background: var(--ink); color: #fff; }
 
 @media (max-width: 760px) {
-  .hm-new { padding-block: 30px 64px; }
+  .hm-new { --tw: 16vw; padding-block: 34px 64px; }
 
-  /* One large picture: swipe it, or choose from the small ones */
-  .na-view { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .na-view::-webkit-scrollbar { display: none; }
-  .na-view a { flex: 0 0 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: min(104vw, 62svh); padding: 0 var(--pad) 6px; scroll-snap-align: center; color: inherit; }
-  .na-view .urn { flex: 1; min-height: 0; width: auto; max-width: 92%; }
-  .na-view a span { margin-top: 12px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.72; }
+  /* One large picture. The pieces lie on top of each other; only one shows. */
+  .na-view { display: block; position: relative; margin: 0 24px; aspect-ratio: 1 / 1.2; }
+  .na-view a { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; pointer-events: none; color: inherit; }
+  .na-view a.on { opacity: 1; pointer-events: auto; }
+  .na-view .urn { width: auto; height: 76%; max-width: 96%; }
 
-  /* The small pictures, with a line under the one that is showing */
-  .na-row { position: relative; display: flex; justify-content: flex-start; gap: 14px; width: max-content; max-width: 100%; margin: 26px auto 0; padding: 0 var(--pad) 22px; overflow-x: auto; scrollbar-width: none; }
+  /* The strip of small pictures: it slides sideways, and stops with one over the line */
+  .na-row { display: flex; gap: 0; max-width: none; margin: 8px 24px 0; padding: 0 calc(50% - 24px - var(--tw) / 2) 6px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; -webkit-user-select: none; user-select: none; }
   .na-row::-webkit-scrollbar { display: none; }
-  .na-row li { flex: none; }
-  .na-row a { width: 68px; }
-  .na-row .urn { height: 68px; transition: none; }
+  .na-row li { flex: none; width: var(--tw); scroll-snap-align: center; }
+  .na-row a { width: 100%; padding-block: 6px; }
+  .na-row .urn { height: calc(var(--tw) * 0.94); max-width: 88%; transition: none; }
   .na-row a span { display: none; }
-  .na-row a:hover .urn { transform: none; }
-  .na-row li { opacity: 0.55; transition: opacity 0.4s var(--soft); }
-  .na-row li.on { opacity: 1; }
-  .na-row::after { content: ""; position: absolute; left: 0; bottom: 6px; width: var(--w, 68px); height: 1px; background: var(--ink); transform: translateX(var(--x, 0px)); transition: transform 0.5s var(--soft), width 0.5s var(--soft); }
-  .na-text { margin-top: 30px; }
+  .na-row a:hover .urn, .na-row a:focus-visible .urn { transform: none; }
+
+  /* The short line, always in the middle */
+  .na-line { display: block; width: var(--tw); height: 1px; margin: 0 auto; background: var(--ink); }
+
+  .na-text { margin-top: 34px; }
   .na-label { font-size: 13.5px; }
   .na-text h2 { font-size: clamp(26px, 8vw, 34px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .na-row .urn, .na-row a span, .na-row::after { transition: none; }
+  .na-row .urn, .na-row a span { transition: none; }
 }
