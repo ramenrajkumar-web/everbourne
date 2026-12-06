@@ -780,7 +780,8 @@ function initReviews() {
 
 /* "Who are you remembering?" on the home page: four tall picture cards, light ones,
    each opening one part of the shop. A photograph named who-<name>.jpg in the assets
-   folder covers the drawing by itself. */
+   folder covers the drawing by itself. A second picture named who-<name>-memory.jpg
+   is a memory: it fills the card first, then slowly dissolves into the photograph. */
 function initMore() {
   const grid = $("#who-grid");
   if (!grid) return;
@@ -797,6 +798,7 @@ function initMore() {
   grid.innerHTML = cards.map((c) => `<a class="pcard light" href="${c.href}" style="--tint:${c.tint}" data-cursor>
       ${c.art}
       <img class="pc-photo" src="assets/who-${c.id}.jpg" alt="" loading="lazy" onload="this.classList.add('on');this.parentNode.classList.add('has-photo')" onerror="this.remove()">
+      <img class="pc-memory" src="assets/who-${c.id}-memory.jpg" alt="" loading="lazy" onload="this.classList.add('on')" onerror="this.remove()">
       <span class="pc-cap"><b>${c.name}</b><small>${c.line}</small>${GO_ICON}</span>
     </a>`).join("");
 }

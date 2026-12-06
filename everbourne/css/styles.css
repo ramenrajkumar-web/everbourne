@@ -2141,3 +2141,20 @@ svg.urn.photo { scale: 1.12; }
 .hm-inset-art video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hm-inset.has-film .hm-inset-thumbs { display: none; }
 .hm-inset.has-film::before { inset: -10% -16%; }
+
+/* =====================================================================
+   Version 26 — A memory on a "Who are you remembering?" card. A second
+   picture (who-<name>-memory.jpg) fills the card, then slowly dissolves
+   into the photograph of the urn that carries it, and comes back.
+   ===================================================================== */
+.pc-memory { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: transform 1.4s var(--soft); }
+.pc-memory.on { animation: pcMemory 10s ease-in-out infinite; }
+.pcard:hover .pc-memory { transform: scale(1.045); }
+@keyframes pcMemory {
+  0%, 34% { opacity: 1; }
+  54%, 86% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-memory.on { animation: none; opacity: 0; }
+}
