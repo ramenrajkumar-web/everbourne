@@ -2130,3 +2130,14 @@ svg.urn.photo { scale: 1.12; }
 @media (prefers-reduced-motion: reduce) {
   .pp-3d canvas, .v3-bar, .v3-hint, .pp-3d::after { transition: none; }
 }
+
+/* =====================================================================
+   Version 25 — The "Engraved in their name" band can show a short film
+   of a personalized urn (assets/personal.mp4) in place of the pictures.
+   The film stands as a plain square, like the product tiles; the small
+   design buttons step aside.
+   ===================================================================== */
+.hm-inset.has-film .hm-inset-art { aspect-ratio: 432 / 440; background: #f1eee4; }
+.hm-inset-art video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hm-inset.has-film .hm-inset-thumbs { display: none; }
+.hm-inset.has-film::before { inset: -10% -16%; }

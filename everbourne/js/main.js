@@ -417,8 +417,11 @@ function cardHTML(p, i = 0) {
 
    To show a film: put the file in the assets folder with the name film.mp4.
    It then plays here by itself. More films: film-2.mp4 and film-3.mp4; each gets
-   a small picture on the right of the window to switch to it. */
+   a small picture on the right of the window to switch to it.
+   A phone held upright plays film-phone.mp4 (a tall film) in place of film.mp4,
+   if that file is there. */
 const FILM_FILES = ["assets/film.mp4", "assets/film-2.mp4", "assets/film-3.mp4"];
+const FILM_PHONE = "assets/film-phone.mp4";
 const SCENE_SECONDS = 7;
 const FILM_ICON = {
   pause: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>`,
@@ -544,8 +547,10 @@ function initFilm() {
   });
   (async () => {
     const found = [];
+    const upright = matchMedia("(max-width: 760px) and (orientation: portrait)").matches;
     for (const src of FILM_FILES) {
-      const v = await load(src, !found.length);
+      let v = !found.length && upright ? await load(FILM_PHONE, true) : null; // the tall film, on a phone
+      if (!v) v = await load(src, !found.length);
       if (!v) break;
       found.push(v);
     }
@@ -883,7 +888,9 @@ function initHome() {
   const inset = $("#inset-art");
   const thumbs = $("#inset-thumbs");
   thumbs.innerHTML = DESIGNS.map((d) => `<button type="button" data-design="${d.id}" aria-pressed="false" aria-label="${d.name}">${art(`${d.id}-urn`)}</button>`).join("");
+  let insetFilm = false; // true once the film of a personalized urn has taken the place of the pictures
   const showDesign = (id) => {
+    if (insetFilm) return;
     inset.innerHTML = art(`${id}-urn`);
     inset.href = `product.html?id=${id}-urn`;
     inset.parentElement.style.setProperty("--tint", (DESIGNS.find((d) => d.id === id) || {}).tint || "#e3dfd2"); // the light behind it
@@ -894,6 +901,34 @@ function initHome() {
     if (b) showDesign(b.dataset.design);
   });
   showDesign(DESIGNS[0].id);
+
+  // A short film of a personalized urn. If assets/personal.mp4 is there it takes the place of
+  // the pictures and the small design buttons; without the file the pictures stay.
+  // It has no sound, plays in a loop, and rests while it is off the screen.
+  {
+    const v = document.createElement("video");
+    v.muted = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.setAttribute("muted", "");
+    v.setAttribute("playsinline", "");
+    v.preload = "metadata";
+    v.setAttribute("aria-label", "A personalized urn, turning");
+    v.addEventListener("loadedmetadata", () => {
+      insetFilm = true;
+      inset.innerHTML = "";
+      inset.appendChild(v);
+      inset.href = "shop.html";
+      inset.parentElement.classList.add("has-film");
+      inset.parentElement.style.setProperty("--tint", "#e3dfd2");
+      if (reducedMotion) { v.controls = true; return; }
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) { const started = v.play(); if (started) started.catch(() => { v.controls = true; }); }
+        else v.pause();
+      }, { threshold: 0.2 }).observe(v);
+    }, { once: true });
+    v.src = "assets/personal.mp4";
+  }
 
   initNew();
   initReviews();
