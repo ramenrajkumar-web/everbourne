@@ -2158,3 +2158,9 @@ svg.urn.photo { scale: 1.12; }
 @media (prefers-reduced-motion: reduce) {
   .pc-memory.on { animation: none; opacity: 0; }
 }
+
+/* =====================================================================
+   Version 27 — "Four designs": each piece is a silhouette, a deeper tone
+   of the colour it stands on, so the shape reads without the detail.
+   ===================================================================== */
+.strip .urn.sil { height: 78%; opacity: 0.36; }

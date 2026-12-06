@@ -830,12 +830,14 @@ function initHome() {
   $("#featured").innerHTML = BEST_SELLERS.map(productById).filter(Boolean).map(railCard).join("");
   $("#pair-combo").innerHTML = ["classic-1-1", "teardrop-1-4"].map(productById).map(railCard).join("");
 
-  // The four designs, numbered.
+  // The four designs, numbered. Each is shown as a silhouette: only its outline, in a deeper
+  // tone of its own background colour. The outlines are pictures of the real 3D models, all at
+  // the same scale: assets/shapes/classic.png, monar.png, tasty.png, teardrop.png.
   $("#designs").innerHTML = DESIGNS.map((d, i) => {
     const p = productById(`${d.id}-urn`);
     return `<a href="product.html?id=${p.id}" style="--i:${i}" data-cursor>
       <span class="n">${pad2(i + 1)}</span>
-      <span class="t" style="background:${d.tint}">${artSVG(p)}</span>
+      <span class="t" style="background:${d.tint}"><img class="urn sil" src="assets/shapes/${d.id}.png" alt="${d.name} urn, in outline" loading="lazy"></span>
       <span class="cap">${d.name}</span>
     </a>`;
   }).join("");
